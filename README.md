@@ -97,7 +97,7 @@ The mod can be used together with `zsa.percentage-toggle`.
 ## Installation (GD 2.2091)
 
 1. Install **Geode v6.1.0 or newer** for Geometry Dash **2.2091**.
-2. Download `zhulis.blitzkrieg.geode` from **Actions → latest successful run → `zhulis.blitzkrieg-gd2.2091`** (or from **Releases**).
+2. Download **`zhulis.blitzkrieg.geode`** from **Releases** (`v2.3.6` or the latest `ci-gd2.2091` CI build). If your GitHub account has Actions artifact quota available, it is also attached to each successful Actions run as `zhulis.blitzkrieg-gd2.2091`.
 3. Place it in `geode/mods` (or drag it into the Geode mods menu).
 4. Make sure the required dependencies are installed (Geode downloads them automatically):
    - `cvolton.level-id-api` **>= v2.1.0**
@@ -109,18 +109,19 @@ Existing profiles and session data are kept unchanged — this port keeps the sa
 
 The workflow in [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml) compiles all five platforms against Geode SDK **v6.1.0** and GD **2.2091** bindings, then merges them into a single multi-platform `zhulis.blitzkrieg.geode`:
 
-- **Every push / pull request / manual run** (`Actions → Build Geode Mod (GD 2.2091) → Run workflow`) uploads the `zhulis.blitzkrieg-gd2.2091` artifact.
-- **Pushing a `v*` tag** (for example `git tag v2.3.6 && git push origin v2.3.6`) also attaches `zhulis.blitzkrieg.geode` to the GitHub Release for that tag.
+- **Every push / manual run** (`Actions → Build Geode Mod (GD 2.2091) → Run workflow`) updates the rolling prerelease **`ci-gd2.2091`** with the merged `zhulis.blitzkrieg.geode`. Release assets are used for staging so builds still publish when the account's 500 MB private-repo Actions artifact quota is full; an Actions artifact is also uploaded whenever quota is available.
+- **Pushing a `v*` tag** (for example `git tag v2.3.6 && git push origin v2.3.6`) publishes `zhulis.blitzkrieg.geode` to the GitHub Release for that tag, using the matching section of `changelog.md` as release notes.
+- Pull requests from forks build all five platforms without touching Releases.
 
 ### Building locally
 
-Requires CMake 3.29+, a C++23 compiler (Clang 19+ / MSVC 19.44+ / Apple Clang in Xcode 16.3+) and Geode CLI v4+:
+Requires CMake 3.29+, a C++23 compiler (Clang 19+ / Apple Clang in Xcode 16.3+) and Geode CLI v4+:
 
 ```sh
-geode sdk install v6.1.0
+geode sdk install
 geode sdk update v6.1.0
-export GEODE_SDK="$(geode sdk path v6.1.0)"   # set GEODE_SDK on Windows PowerShell instead
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+geode sdk install-binaries --platform win   # use mac / ios / android64 as needed
+cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ninja -DGEODE_TARGET_PLATFORM=Win64
 cmake --build build --config Release
 ```
 
