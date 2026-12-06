@@ -1,3 +1,4 @@
+#include <asp/fs/fs.hpp>
 #include "BackupsLayer.hpp"
 
 #include <algorithm>
@@ -337,8 +338,8 @@ void BackupsLayer::onOpenFolder(CCObject *)
 {
   const auto dir = BackupStore::get()->getDir();
 
-  std::error_code ec;
-  std::filesystem::create_directories(dir, ec);
+  if (auto res = asp::fs::createDirAll(dir); res.isErr())
+    log::warn("Failed to create backups folder: {}", res.unwrapErr());
 
   file::openFolder(dir);
 }

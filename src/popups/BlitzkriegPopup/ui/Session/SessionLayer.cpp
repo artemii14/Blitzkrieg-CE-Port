@@ -562,7 +562,7 @@ void SessionLayer::onExport(CCObject *)
   const auto path = result.unwrap();
 
   Notification::create("Session log exported", NotificationIcon::Success)->show();
-  file::openFolder(path.parent_path());
+  file::openFolder(path.parent().value_or(path));
 }
 
 void SessionLayer::onReset(CCObject *)

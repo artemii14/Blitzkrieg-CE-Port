@@ -12,7 +12,7 @@ GlobalStore::GlobalStore()
 {
   auto indexPath = getProfilesDir() / "index.json";
 
-  if (std::filesystem::exists(indexPath))
+  if (indexPath.exists())
   {
     m_profiles = loadProfiles();
     return;

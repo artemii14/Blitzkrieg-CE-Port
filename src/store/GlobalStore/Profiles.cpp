@@ -1,3 +1,4 @@
+#include <asp/fs/fs.hpp>
 #include "../GlobalStore.hpp"
 #include "../../utils/debugLog.hpp"
 #include "../BackupStore/BackupStore.hpp"
@@ -106,11 +107,12 @@ void GlobalStore::removeProfileById(std::string const &id)
           }),
       m_profiles.end());
 
-  std::error_code ec;
-  std::filesystem::remove(getProfilePath(id), ec);
-
-  if (ec)
-    log::error("Failed to remove profile {}: {}", id, ec.message());
+  const auto profilePath = getProfilePath(id);
+  if (profilePath.exists())
+  {
+    if (auto res = asp::fs::remove(profilePath); res.isErr())
+      log::error("Failed to remove profile {}: {}", id, res.unwrapErr());
+  }
 
   saveProfileIndex();
 }

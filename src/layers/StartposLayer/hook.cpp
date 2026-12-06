@@ -9,6 +9,8 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer)
             return false;
 
         auto filterMenu = this->getChildByID("other-filter-menu");
+        if (!filterMenu)
+            return true;
 
         auto startposBtnSpr = CircleButtonSprite::createWithSprite("startpos-button.png"_spr);
         startposBtnSpr->setScale(0.8f);

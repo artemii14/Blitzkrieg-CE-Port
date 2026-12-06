@@ -3,7 +3,7 @@
 #include <Geode/Geode.hpp>
 
 #include <ctime>
-#include <filesystem>
+#include <asp/fs/Path.hpp>
 #include <string>
 #include <vector>
 
@@ -24,7 +24,7 @@ struct BackupInfo
 {
   // Folder name, also the id
   std::string id;
-  std::filesystem::path path;
+  asp::fs::Path path;
 
   std::time_t createdAt = 0;
   BackupReason reason = BackupReason::Automatic;
@@ -55,7 +55,7 @@ public:
   geode::Result<> restore(std::string const &id);
   geode::Result<> remove(std::string const &id);
 
-  std::filesystem::path getDir() const;
+  asp::fs::Path getDir() const;
 
 private:
   BackupStore() = default;

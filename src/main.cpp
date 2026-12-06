@@ -74,9 +74,9 @@ class $modify(BlitzPlayLayer, PlayLayer)
     }
 
 public:
-    bool init(GJGameLevel *level, bool p1, bool p2)
+    bool init(GJGameLevel *level, bool dontCreateObjects)
     {
-        if (!PlayLayer::init(level, p1, p2))
+        if (!PlayLayer::init(level, dontCreateObjects))
             return false;
 
         prepareSfx();

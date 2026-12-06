@@ -72,7 +72,7 @@ void EditStartPosPopup::onCancel(CCObject *)
 
 void EditStartPosPopup::onSave(CCObject *)
 {
-  auto result = geode::utils::numFromString<float>(m_startposInput->getString()).unwrap();
+  auto result = geode::utils::numFromString<float>(m_startposInput->getString()).unwrapOr(-1.f);
 
   if (m_callback && result > 0.f && result < 100.f)
   {

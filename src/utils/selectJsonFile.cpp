@@ -1,5 +1,3 @@
-#include <fstream>
-#include <sstream>
 #include <utility>
 
 #include <Geode/utils/file.hpp>
@@ -9,19 +7,6 @@
 #include "selectJsonFile.hpp"
 
 using namespace geode;
-
-static std::string readFileToString(const std::filesystem::path &path)
-{
-    std::ifstream file(path, std::ios::binary);
-
-    if (!file.is_open())
-        return {};
-
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-
-    return buffer.str();
-}
 
 void selectJsonFile(std::function<void(std::string)> callback)
 {
@@ -53,9 +38,9 @@ void selectJsonFile(std::function<void(std::string)> callback)
             if (!path)
                 return;
 
-            auto content = readFileToString(*path);
+            auto contentResult = geode::utils::file::readString(*path);
 
-            if (content.empty())
+            if (contentResult.isErr() || contentResult.unwrap().empty())
             {
                 log::error(
                     "Failed to read selected JSON file: {}",
@@ -64,6 +49,6 @@ void selectJsonFile(std::function<void(std::string)> callback)
                 return;
             }
 
-            callback(std::move(content));
+            callback(contentResult.unwrap());
         });
 }
