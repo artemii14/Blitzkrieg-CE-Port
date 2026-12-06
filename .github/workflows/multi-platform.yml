@@ -43,6 +43,8 @@ jobs:
 
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +55,45 @@ jobs:
           combine: true
           target: ${{ matrix.config.target }}
           sdk: ${{ env.GEODE_SDK_VERSION }}
+
+      - name: Collect remaining compile errors on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.config.name }}
+        run: |
+          cmake --build build -- -k 0 > /tmp/full-build.log 2>&1 || true
+          python3 - <<'PY' > /tmp/errors.md
+          import os, re
+          repo_root = os.getcwd()
+          with open('/tmp/full-build.log', errors='replace') as f:
+              log = f.read()
+          log = log.replace(repo_root + '/', '').replace(repo_root + '\\', '')
+          lines = log.splitlines()
+          out = []
+          cur_file = ''
+          for i, line in enumerate(lines):
+              m = re.search(r'(src[/\\][^:\s]+\.(?:cpp|hpp|h)):(\d+):(\d+):', line)
+              if m:
+                  cur_file = f"{m.group(1).replace(chr(92), '/')}:{m.group(2)}"
+              if 'error:' in line or re.search(r'\berror C\d+:', line):
+                  out.append(f"- **{cur_file}** `{line.strip()[:400]}`")
+          seen = set()
+          uniq = []
+          for e in out:
+              if e not in seen:
+                  seen.add(e)
+                  uniq.append(e)
+          print(f"### {os.environ['TARGET']} — {len(uniq)} unique error lines (full ninja -k 0 pass)")
+          for e in uniq[:60]:
+              print(e)
+          PY
+          BODY=$(cat /tmp/errors.md)
+          if [[ "$BODY" == *"— 0 unique"* ]]; then
+            BODY="### ${TARGET} failed without parsed compiler errors (check link/package step)"
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" -f body="$BODY" --silent || true
 
   package:
     name: Package builds

@@ -203,11 +203,9 @@ void BlitzStartPosLayer::loadLevels()
 
     levelsIdsString += std::to_string(id);
   }
-  auto gdStr = gd::string{levelsIdsString.data(), levelsIdsString.size()};
-
   auto glm = GameLevelManager::get();
   glm->m_levelManagerDelegate = this;
-  glm->getOnlineLevels(GJSearchObject::create(SearchType::Type26, gdStr));
+  glm->getOnlineLevels(GJSearchObject::create(SearchType::Type26, levelsIdsString));
 }
 
 void BlitzStartPosLayer::reload()
