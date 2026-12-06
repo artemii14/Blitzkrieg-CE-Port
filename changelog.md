@@ -1,3 +1,11 @@
+# v2.3.6
+- Ported to Geometry Dash 2.2091 on Geode v6.1.0 (Windows, macOS, iOS, Android32 and Android64)
+- Updated to `cvolton.level-id-api` v2.1.0+ and `geode.node-ids` v1.24.1+
+- Migrated file storage, backups, file settings and file dialogs from `std::filesystem` to `asp::fs`
+- Migrated text inputs, popup titles and web request timeouts to the Geode v6 APIs
+- Adapted `PlayLayer::init` hook to GD 2.2091 and resolved `NewsItem` / `StartPosLayer` name collisions with GD classes
+- Fixed a crash when saving an empty or invalid startpos percentage and when the level search filter menu is unavailable
+
 # v2.3.5
 - Added a popup to choose which profiles and data fields to include when exporting profile backups, instead of always exporting everything raw
 - Improved News card layout to support dynamic height and multi-line descriptions

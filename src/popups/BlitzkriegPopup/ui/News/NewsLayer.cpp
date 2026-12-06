@@ -255,7 +255,7 @@ void NewsLayer::showMessage(
 }
 
 void NewsLayer::setNews(
-    std::vector<NewsItem> const &news)
+    std::vector<BlitzNewsItem> const &news)
 {
     if (!m_scroll)
         return;

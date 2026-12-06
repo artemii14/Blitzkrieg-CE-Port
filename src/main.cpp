@@ -95,7 +95,7 @@ public:
 
                 auto req = utils::web::WebRequest()
                                .bodyMultipart(form)
-                               .timeout(std::chrono::seconds(15))
+                               .timeout(asp::Duration::fromSecs(15))
                                .post(webhook);
 
                 m_fields->m_task.spawn(

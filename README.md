@@ -1,4 +1,7 @@
-# Blitzkrieg
+# Blitzkrieg (GD 2.2091 Port)
+
+> **Geometry Dash 2.2091 / Geode v6.1.0 port** of [ZhulinskiiDanil/blitzkrieg](https://github.com/ZhulinskiiDanil/blitzkrieg) v2.3.5 (originally for GD 2.2081 / Geode v5).
+> Builds for **Windows, macOS, iOS, Android 32-bit and Android 64-bit** on GitHub Actions.
 
 **Blitzkrieg** turns the Blitzkrieg training method into an automatic practice tracker for Geometry Dash.
 
@@ -91,7 +94,39 @@ The mod can be used together with `zsa.percentage-toggle`.
 - **Spanish:** https://youtu.be/3zeuT4ggzZk
 - **Russian:** https://youtu.be/d6jAYVD1144
 
+## Installation (GD 2.2091)
+
+1. Install **Geode v6.1.0 or newer** for Geometry Dash **2.2091**.
+2. Download `zhulis.blitzkrieg.geode` from **Actions → latest successful run → `zhulis.blitzkrieg-gd2.2091`** (or from **Releases**).
+3. Place it in `geode/mods` (or drag it into the Geode mods menu).
+4. Make sure the required dependencies are installed (Geode downloads them automatically):
+   - `cvolton.level-id-api` **>= v2.1.0**
+   - `geode.node-ids` **>= v1.24.1**
+
+Existing profiles and session data are kept unchanged — this port keeps the same `zhulis.blitzkrieg` mod ID and save layout.
+
+## Building on GitHub Actions
+
+The workflow in [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml) compiles all five platforms against Geode SDK **v6.1.0** and GD **2.2091** bindings, then merges them into a single multi-platform `zhulis.blitzkrieg.geode`:
+
+- **Every push / pull request / manual run** (`Actions → Build Geode Mod (GD 2.2091) → Run workflow`) uploads the `zhulis.blitzkrieg-gd2.2091` artifact.
+- **Pushing a `v*` tag** (for example `git tag v2.3.6 && git push origin v2.3.6`) also attaches `zhulis.blitzkrieg.geode` to the GitHub Release for that tag.
+
+### Building locally
+
+Requires CMake 3.29+, a C++23 compiler (Clang 19+ / MSVC 19.44+ / Apple Clang in Xcode 16.3+) and Geode CLI v4+:
+
+```sh
+geode sdk install v6.1.0
+geode sdk update v6.1.0
+export GEODE_SDK="$(geode sdk path v6.1.0)"   # set GEODE_SDK on Windows PowerShell instead
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
 ## Credits
+
+Original mod by **[Zhulis](https://github.com/ZhulinskiiDanil/blitzkrieg)**.
 
 The **Blitzkrieg training method** was originally created by [Rudder](https://www.youtube.com/@TheRealRudder).
 
