@@ -40,7 +40,7 @@ bool CreateProfilePopup::init(GJGameLevel *level)
   auto btnCancel = CCMenuItemSpriteExtra::create(
       m_button2,
       this,
-      menu_selector(CreateProfilePopup::onBtn2));
+      menu_selector(CreateProfilePopup::onClose));
 
   m_bottomButtonMenu->addChild(btnCancel);
   btnCancel->ignoreAnchorPointForPosition(true);

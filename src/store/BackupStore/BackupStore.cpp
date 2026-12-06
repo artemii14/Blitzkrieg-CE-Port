@@ -123,8 +123,7 @@ geode::Result<BackupInfo> BackupStore::create(BackupReason reason, std::string c
   {
     if (auto iter = asp::fs::iterDir(profilesDir); iter.isOk())
     {
-      auto it = iter.unwrap();
-      hasProfiles = it.next().has_value();
+      hasProfiles = iter.unwrap().next().has_value();
     }
   }
 
