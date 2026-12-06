@@ -3,23 +3,38 @@
 void BlitzEndLevelLayer::customSetup()
 {
     EndLevelLayer::customSetup();
-    auto hideLayerMenu = this->getChildByID("hide-layer-menu");
-    m_fields->m_logoSpr = CCSprite::create("logo-circle.png"_spr);
-    m_fields->m_logoSpr->setOpacity(255 * .5f);
-    m_fields->m_modBtn = CCMenuItemExt::createSpriteExtra(m_fields->m_logoSpr, [this](auto)
-                                                          { onPopup(); });
-    m_fields->m_modBtn->setScale(0.8f);
-    m_fields->m_modBtn->m_baseScale = m_fields->m_modBtn->getScale();
 
-    m_fields->m_modBtn->setID("blitzkrieg-button");
-    hideLayerMenu->addChild(m_fields->m_modBtn);
+    auto hideLayerMenu = this->getChildByIDRecursive("hide-layer-menu");
+    if (!hideLayerMenu || hideLayerMenu->getChildByID("blitzkrieg-button"))
+        return;
+
+    auto logoSpr = CCSprite::create("logo-circle.png"_spr);
+    if (!logoSpr)
+        return;
+
+    logoSpr->setOpacity(255 * .5f);
+    auto modBtn = CCMenuItemExt::createSpriteExtra(logoSpr, [this](auto)
+                                                   { onPopup(); });
+    if (!modBtn)
+        return;
+
+    modBtn->setScale(0.8f);
+    modBtn->m_baseScale = modBtn->getScale();
+    modBtn->setID("blitzkrieg-button");
+
+    m_fields->m_logoSpr = logoSpr;
+    m_fields->m_modBtn = modBtn;
+
+    hideLayerMenu->addChild(modBtn);
     hideLayerMenu->updateLayout();
 }
 
 void BlitzEndLevelLayer::onPopup()
 {
-    auto level = PlayLayer::get()->m_level;
-    std::string levelId = level->m_levelID ? utils::numToString(level->m_levelID.value()) : utils::numToString(EditorIDs::getID(level));
+    auto playLayer = m_playLayer ? m_playLayer : PlayLayer::get();
+    if (!playLayer || !playLayer->m_level)
+        return;
 
-    BlitzkriegPopup::create(level)->show();
+    if (auto popup = BlitzkriegPopup::create(playLayer->m_level))
+        popup->show();
 }

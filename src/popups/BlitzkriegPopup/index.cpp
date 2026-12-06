@@ -21,6 +21,9 @@ BlitzkriegPopup *BlitzkriegPopup::create(GJGameLevel *level)
 
 bool BlitzkriegPopup::init(GJGameLevel *level)
 {
+  if (!level)
+    return false;
+
   if (!Popup::init(420, 250, "GJ_square01_custom.png"_spr))
     return false;
 
@@ -42,6 +45,9 @@ bool BlitzkriegPopup::init(GJGameLevel *level)
 
 void BlitzkriegPopup::drawContent()
 {
+  if (tabButtons.empty())
+    return;
+
   auto profile = GlobalStore::get()->getProfileByLevel(m_levelId);
   NavTabButton *activeButton = tabButtons[0];
 

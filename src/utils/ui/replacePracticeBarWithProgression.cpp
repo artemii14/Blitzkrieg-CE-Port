@@ -53,7 +53,16 @@ void replacePracticeBarWithProgression(
   practiceModePercentage->setString(newLabelText.c_str());
   practiceModePercentage->setScale(practiceModePercentage->getScale() * .75f);
 
-  if (auto stageProgressSpr = typeinfo_cast<CCSprite *>(practiceModeBar->getChildByIndex(0)))
+  if (metaInfo.total <= 0)
+    return;
+
+  // GD 2.2091's unified pause bar has "best-bar" (0) and "current-bar" (1);
+  // the legacy practice bar stores its fill sprite at index 0.
+  CCNode *fillNode = practiceModeBar->getChildByID("current-bar");
+  if (!fillNode)
+    fillNode = practiceModeBar->getChildByIndex(0);
+
+  if (auto stageProgressSpr = typeinfo_cast<CCSprite *>(fillNode))
   {
     // ! Stages progression
     auto sprSize = stageProgressSpr->getContentSize();
@@ -74,29 +83,33 @@ void replacePracticeBarWithProgression(
                             : 0.0f;
     float newRangeProgressWidth = newStageProgressWidth + practiceModeBar->getContentWidth() / metaInfo.total * rangesRatio;
 
-    auto rangesProgressSpr = CCSprite::create("GJ_progressBar_001.png");
-    rangesProgressSpr->setAnchorPoint({0, .5f});
-    rangesProgressSpr->setPosition(stageProgressSpr->getPosition());
-    rangesProgressSpr->setContentSize(stageProgressSpr->getContentSize());
-    rangesProgressSpr->setScaleX(stageProgressSpr->getScaleX());
-    rangesProgressSpr->setScaleY(stageProgressSpr->getScaleY());
-    rangesProgressSpr->setTextureRect({0, 0, newRangeProgressWidth, practiceModeBar->getContentHeight()});
-    rangesProgressSpr->setColor({(GLubyte)rangesColor.r, (GLubyte)rangesColor.g, (GLubyte)rangesColor.b});
-    rangesProgressSpr->setZOrder(0);
+    if (auto rangesProgressSpr = CCSprite::create("GJ_progressBar_001.png"))
+    {
+      rangesProgressSpr->setAnchorPoint({0, .5f});
+      rangesProgressSpr->setPosition(stageProgressSpr->getPosition());
+      rangesProgressSpr->setContentSize(stageProgressSpr->getContentSize());
+      rangesProgressSpr->setScaleX(stageProgressSpr->getScaleX());
+      rangesProgressSpr->setScaleY(stageProgressSpr->getScaleY());
+      rangesProgressSpr->setTextureRect({0, 0, newRangeProgressWidth, practiceModeBar->getContentHeight()});
+      rangesProgressSpr->setColor({(GLubyte)rangesColor.r, (GLubyte)rangesColor.g, (GLubyte)rangesColor.b});
+      rangesProgressSpr->setZOrder(0);
 
-    practiceModeBar->addChild(rangesProgressSpr);
+      practiceModeBar->addChild(rangesProgressSpr);
+    }
 
     for (int i = 0; i < metaInfo.total - 1; i++)
     {
-      auto line = CCLayerColor::create(
-          {(GLubyte)divisionsColor.r, (GLubyte)divisionsColor.g, (GLubyte)divisionsColor.b, (GLubyte)divisionsTransparency},
-          2,
-          practiceModeBar->getContentHeight());
-      line->setScaleY(stageProgressSpr->getScaleY());
-      line->setPositionX(practiceModeBar->getContentWidth() / metaInfo.total * (i + 1));
-      line->setZOrder(2);
+      if (auto line = CCLayerColor::create(
+              {(GLubyte)divisionsColor.r, (GLubyte)divisionsColor.g, (GLubyte)divisionsColor.b, (GLubyte)divisionsTransparency},
+              2,
+              practiceModeBar->getContentHeight()))
+      {
+        line->setScaleY(stageProgressSpr->getScaleY());
+        line->setPositionX(practiceModeBar->getContentWidth() / metaInfo.total * (i + 1));
+        line->setZOrder(2);
 
-      practiceModeBar->addChild(line);
+        practiceModeBar->addChild(line);
+      }
     }
   }
 }

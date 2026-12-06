@@ -11,9 +11,9 @@ class $modify(BlitzLevelInfoLayer, LevelInfoLayer)
 {
     struct Fields
     {
-        CircleButtonSprite *m_startPosSprite;
-        StartPosLevel *m_startposLevel;
-        CCMenuItemSpriteExtra *m_startposBtn;
+        CircleButtonSprite *m_startPosSprite = nullptr;
+        StartPosLevel *m_startposLevel = nullptr;
+        CCMenuItemSpriteExtra *m_startposBtn = nullptr;
         TaskHolder<web::WebResponse> m_listener;
     };
 

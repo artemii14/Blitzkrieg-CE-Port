@@ -1,3 +1,9 @@
+# v2.3.7
+- Fixed a crash when opening the pause menu: `left-button-menu` and progress nodes live inside `main-layer`, so lookups are now recursive and null-checked (also safe alongside Eclipse Menu's pause hooks)
+- Added support for GD 2.2091's unified pause progress bar (`progress-bar` / `current-bar`) alongside the legacy practice bar
+- Hardened `EndLevelLayer`, `LevelInfoLayer`, `LevelSearchLayer` and startpos scanning against missing nodes or a missing `PlayLayer`
+- Fixed unhandled `std::bad_optional_access` when the startpos API returns invalid JSON
+
 # v2.3.6
 - Ported to Geometry Dash 2.2091 on Geode v6.1.0 (Windows, macOS, iOS, Android32 and Android64)
 - Updated to `cvolton.level-id-api` v2.1.0+ and `geode.node-ids` v1.24.1+

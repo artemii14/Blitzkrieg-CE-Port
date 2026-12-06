@@ -8,13 +8,19 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer)
         if (!LevelSearchLayer::init(type))
             return false;
 
-        auto filterMenu = this->getChildByID("other-filter-menu");
-        if (!filterMenu)
+        auto filterMenu = this->getChildByIDRecursive("other-filter-menu");
+        if (!filterMenu || filterMenu->getChildByID("startpos-button"_spr))
             return true;
 
         auto startposBtnSpr = CircleButtonSprite::createWithSprite("startpos-button.png"_spr);
+        if (!startposBtnSpr)
+            return true;
+
         startposBtnSpr->setScale(0.8f);
         auto startposBtn = CCMenuItemSpriteExtra::create(startposBtnSpr, this, menu_selector(MyLevelSearchLayer::onStartposBtn));
+        if (!startposBtn)
+            return true;
+
         startposBtn->setID("startpos-button"_spr);
         filterMenu->addChild(startposBtn);
         filterMenu->updateLayout();

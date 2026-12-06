@@ -97,7 +97,7 @@ The mod can be used together with `zsa.percentage-toggle`.
 ## Installation (GD 2.2091)
 
 1. Install **Geode v6.1.0 or newer** for Geometry Dash **2.2091**.
-2. Download **`zhulis.blitzkrieg.geode`** from **Releases** (`v2.3.6` or the latest `ci-gd2.2091` CI build). If your GitHub account has Actions artifact quota available, it is also attached to each successful Actions run as `zhulis.blitzkrieg-gd2.2091`.
+2. Download **`zhulis.blitzkrieg.geode`** from **Releases** (`v2.3.7` or the latest `ci-gd2.2091` CI build). If your GitHub account has Actions artifact quota available, it is also attached to each successful Actions run as `zhulis.blitzkrieg-gd2.2091`.
 3. Place it in `geode/mods` (or drag it into the Geode mods menu).
 4. Make sure the required dependencies are installed (Geode downloads them automatically):
    - `cvolton.level-id-api` **>= v2.1.0**

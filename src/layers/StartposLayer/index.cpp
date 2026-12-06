@@ -429,8 +429,13 @@ void BlitzStartPosLayer::loadStartPosLevelList(bool isRefresh)
                      if (value.ok() && value.code() == 200)
                      {
                        auto data = value.json();
-                       auto json = data.ok().value();
-                       auto res = json.as<PaginationResponse<std::vector<StartPosLevel>>>();
+                       if (data.isErr())
+                       {
+                         log::warn("Invalid startpos list JSON: {}", data.unwrapErr());
+                         toggleLoading(false);
+                         return;
+                       }
+                       auto res = data.unwrap().as<PaginationResponse<std::vector<StartPosLevel>>>();
 
                        if (!res.isErr())
                        {
