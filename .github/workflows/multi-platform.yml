@@ -15,8 +15,17 @@ env:
   # Tag pushes (v*) publish to the matching version release instead.
   CI_RELEASE_TAG: ci-gd2.2091
 
+# Never cancel in-flight builds (especially release tags); queue repeated pushes
+# to the same ref so they don't race while staging into the rolling prerelease.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
+    # Same-repo branches already build on `push` (and tags on `v*`); only fork PRs
+    # need `pull_request`. Avoids 3 simultaneous runs (6 macOS jobs > 5-runner cap).
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
     strategy:
       fail-fast: false
       matrix:
@@ -143,11 +152,7 @@ jobs:
     name: Package builds
     runs-on: ubuntu-latest
     needs: ['build']
-    if: >-
-      always() &&
-      !contains(needs.*.result, 'failure') &&
-      !contains(needs.*.result, 'cancelled') &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: ${{ needs.build.result == 'success' && github.event_name != 'pull_request' }}
     permissions:
       contents: write
 
