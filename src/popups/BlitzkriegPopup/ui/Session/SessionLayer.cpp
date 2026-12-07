@@ -413,14 +413,14 @@ void SessionLayer::drawList(float top)
   m_attemptsNode->addChild(m_emptyState, 1);
 
   auto title = CCLabelBMFont::create("", "bigFont.fnt");
-  title->setID("title");
+  title->setID("title"_spr);
   title->setScale(.45f);
   title->setOpacity(170);
   title->setPosition({0.f, 8.f});
   m_emptyState->addChild(title);
 
   auto hint = CCLabelBMFont::create("", "bigFont.fnt");
-  hint->setID("hint");
+  hint->setID("hint"_spr);
   hint->setScale(.28f);
   hint->setOpacity(110);
   hint->setPosition({0.f, -8.f});
@@ -451,10 +451,10 @@ void SessionLayer::rebuildList(bool keepScroll)
   {
     const bool filtered = !SessionStore::get()->getAttempts().empty();
 
-    if (auto *title = typeinfo_cast<CCLabelBMFont *>(m_emptyState->getChildByID("title")))
+    if (auto *title = typeinfo_cast<CCLabelBMFont *>(m_emptyState->getChildByID("title"_spr)))
       title->setString(filtered ? "No attempts on this level" : "No attempts yet");
 
-    if (auto *hint = typeinfo_cast<CCLabelBMFont *>(m_emptyState->getChildByID("hint")))
+    if (auto *hint = typeinfo_cast<CCLabelBMFont *>(m_emptyState->getChildByID("hint"_spr)))
       hint->setString(filtered ? "Turn off \"This level\" to see every level" : "Every attempt of a tracked level shows up here");
   }
 

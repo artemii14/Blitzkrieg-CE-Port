@@ -1,9 +1,13 @@
 #include "index.hpp"
 
 #include "../../store/BackupStore/BackupStore.hpp"
+#include "../../utils/discordWebhook.hpp"
 
 EditProfilePopup *EditProfilePopup::create(Profile *profile, GJGameLevel *level)
 {
+  if (!profile)
+    return nullptr;
+
   EditProfilePopup *ret = new EditProfilePopup();
 
   if (ret->init(profile, level))
@@ -18,6 +22,9 @@ EditProfilePopup *EditProfilePopup::create(Profile *profile, GJGameLevel *level)
 
 bool EditProfilePopup::init(Profile *profile, GJGameLevel *level)
 {
+  if (!profile)
+    return false;
+
   if (!Popup::init(320, 266, "GJ_square01_custom.png"_spr))
     return false;
 
@@ -58,8 +65,8 @@ bool EditProfilePopup::init(Profile *profile, GJGameLevel *level)
   m_useWebhookCheckbox->toggle(m_webhookEnabled);
 
   // ! --- Checkbox Text --- !
-  auto useCheckboxLabel = CCLabelBMFont::create("Enable Discord Notifications", "bigFont.fnt");
-  useCheckboxLabel->setScale(0.4f);
+  auto useCheckboxLabel = CCLabelBMFont::create("Send run stats to Discord (opt-in)", "bigFont.fnt");
+  useCheckboxLabel->setScale(0.32f);
   useCheckboxLabel->setAnchorPoint({0, .5f});
 
   // ! --- Checkbox Menu --- !
@@ -77,10 +84,16 @@ bool EditProfilePopup::init(Profile *profile, GJGameLevel *level)
   useCheckboxMenu->updateLayout();
 
   // ! --- Percentages List --- !
+  const auto disabledStartposes = profile->data.stages.empty()
+                                      ? std::vector<float>{}
+                                      : getDisabledStartposesFromStage(profile->data.stages.front());
   m_percentagesList = ToggablePercentagesList::create(
       {m_mainLayer->getContentWidth() - 24.0f, 80.0f},
       getAllStartposesFromProfile(*profile),
-      getDisabledStartposesFromStage(profile->data.stages[0]));
+      disabledStartposes);
+  if (!m_percentagesList)
+    return false;
+
   m_percentagesList->setAnchorPoint({.5f, 1});
   m_percentagesList->setPosition(m_mainLayer->getContentWidth() / 2, useCheckboxMenu->getPositionY() - 16.f - 10.f);
   m_mainLayer->addChild(m_percentagesList);
@@ -142,10 +155,45 @@ void EditProfilePopup::onCancel(CCObject *)
   this->onClose(nullptr);
 }
 
+void EditProfilePopup::commitChanges(const std::vector<float> &newStartposes, bool createBackup)
+{
+  if (!m_profile || !m_profileNameInput || !m_discordWebhookInput)
+    return;
+
+  if (createBackup)
+  {
+    // The runs are regenerated, keep the old ones
+    (void)BackupStore::get()->create(BackupReason::BeforeStartposChange, m_profile->profileName);
+  }
+
+  auto merged = mergeProfiles(*m_profile, makeProfile("_mergeProfile", newStartposes), false);
+  merged.profileName = m_profileNameInput->getString();
+  merged.discordWebhookForRunNotifications = trimDiscordWebhook(m_discordWebhookInput->getString());
+  merged.discordWebhookForRunNotificationsEnabled =
+      m_webhookEnabled && !merged.discordWebhookForRunNotifications.empty();
+
+  GlobalStore::get()->updateProfile(merged);
+  ProfilesChangedEvent().send();
+  this->onClose(nullptr);
+}
+
 void EditProfilePopup::onSave(CCObject *)
 {
-  if (!m_profile || !m_level)
+  if (!m_profile || !m_percentagesList || !m_profileNameInput || !m_discordWebhookInput)
     return;
+
+  const auto webhook = trimDiscordWebhook(m_discordWebhookInput->getString());
+  if (m_webhookEnabled && !isValidDiscordWebhookUrl(webhook))
+  {
+    if (auto alert = FLAlertLayer::create(
+            "Discord Webhook Required",
+            "To send run notifications, enter a valid <cy>https://discord.com/api/webhooks/...</c> URL, "
+            "or turn off <cg>Send run stats to Discord</c>.\n\n"
+            "When enabled, only closed-run stats and the profile name are sent to your webhook.",
+            "OK"))
+      alert->show();
+    return;
+  }
 
   auto newStartposes = m_percentagesList->getEnabledStartposes();
 
@@ -160,35 +208,14 @@ void EditProfilePopup::onSave(CCObject *)
         "Confirm",
         [this, newStartposes](auto, bool confirmed)
         {
-          if (!confirmed)
-            return;
-
-          // The runs are regenerated, keep the old ones
-          (void)BackupStore::get()->create(BackupReason::BeforeStartposChange, m_profile->profileName);
-
-          auto regenerated = generateProfile("_mergeProfile", newStartposes);
-          auto merged = mergeProfiles(*m_profile, regenerated.as<Profile>().unwrap(), false);
-
-          merged.profileName = m_profileNameInput->getString();
-          merged.discordWebhookForRunNotifications = m_discordWebhookInput->getString();
-          merged.discordWebhookForRunNotificationsEnabled = m_webhookEnabled;
-
-          GlobalStore::get()->updateProfile(merged);
-          ProfilesChangedEvent().send();
-          this->onClose(nullptr);
+          if (confirmed)
+            this->commitChanges(newStartposes, true);
         });
 
     return;
   }
 
-  auto merged = mergeProfiles(*m_profile, generateProfile("_mergeProfile", newStartposes).as<Profile>().unwrap(), false);
-  merged.profileName = m_profileNameInput->getString();
-  merged.discordWebhookForRunNotifications = m_discordWebhookInput->getString();
-  merged.discordWebhookForRunNotificationsEnabled = m_webhookEnabled;
-
-  GlobalStore::get()->updateProfile(merged);
-  ProfilesChangedEvent().send();
-  this->onClose(nullptr);
+  commitChanges(newStartposes, false);
 }
 
 void EditProfilePopup::findStartPoses()

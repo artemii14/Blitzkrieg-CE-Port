@@ -1,6 +1,7 @@
 #include "generateProfile.hpp"
+#include <cmath>
 
-matjson::Value generateProfile(const std::string &profileName, const std::vector<float> &sps)
+Profile makeProfile(const std::string &profileName, const std::vector<float> &sps)
 {
   Profile profile;
 
@@ -9,14 +10,19 @@ matjson::Value generateProfile(const std::string &profileName, const std::vector
   profile.discordWebhookForRunNotifications = "";
   profile.discordWebhookForRunNotificationsEnabled = false;
 
+  auto clean = sanitizeStartposes(sps);
   profile.data.tags.clear();
-  for (float v : sps)
+  for (float v : clean)
   {
-    profile.data.tags.push_back(static_cast<int>(v));
+    if (std::isfinite(v))
+      profile.data.tags.push_back(static_cast<int>(v));
   }
 
-  matjson::Value stagesJson = generateStages(sps);
-  profile.data.stages = stagesJson.as<std::vector<Stage>>().unwrap();
+  profile.data.stages = buildStages(clean);
+  return profile;
+}
 
-  return matjson::Serialize<Profile>::toJson(profile);
+matjson::Value generateProfile(const std::string &profileName, const std::vector<float> &sps)
+{
+  return matjson::Serialize<Profile>::toJson(makeProfile(profileName, sps));
 }

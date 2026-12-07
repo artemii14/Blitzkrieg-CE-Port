@@ -1,5 +1,7 @@
 #include "ToggablePercentagesList.hpp"
 
+#include <algorithm>
+
 ToggablePercentagesList *ToggablePercentagesList::create(CCSize size, std::vector<float> startposes, std::vector<float> disabledStartposes)
 {
 	auto *ret = new ToggablePercentagesList();
@@ -94,7 +96,7 @@ void ToggablePercentagesList::reload()
 			EnabledCellBG->setPosition(cell->getContentSize() / 2.0f);
 			EnabledCellBG->setContentSize(cell->getContentSize() - ccp(1, 1));
 			EnabledCellBG->setVisible(isStartposEnabled);
-			EnabledCellBG->setID("enabled-cell-bg");
+			EnabledCellBG->setID("enabled-cell-bg"_spr);
 			cell->addChild(EnabledCellBG);
 
 			// ! --- Cell Background (Disabled) --- !
@@ -102,7 +104,7 @@ void ToggablePercentagesList::reload()
 			DisabledCellBG->setPosition(cell->getContentSize() / 2.0f);
 			DisabledCellBG->setContentSize(cell->getContentSize() - ccp(1, 1));
 			DisabledCellBG->setVisible(!isStartposEnabled);
-			DisabledCellBG->setID("disabled-cell-bg");
+			DisabledCellBG->setID("disabled-cell-bg"_spr);
 			cell->addChild(DisabledCellBG);
 
 			// ! --- Checkbox Menu --- !
@@ -131,7 +133,7 @@ void ToggablePercentagesList::reload()
 			percentLabel->setPosition({checkboxMenu->getPositionX() + checkboxMenu->getContentWidth() + 4.0f, cell->getContentHeight() / 2.0f});
 			percentLabel->setAnchorPoint({0.0f, 0.5f});
 			percentLabel->setScale(0.3f);
-			percentLabel->setID("percent-label");
+			percentLabel->setID("percent-label"_spr);
 			cell->addChild(percentLabel);
 
 			// ! --- Checkbox Menu --- !
@@ -218,28 +220,37 @@ bool ToggablePercentagesList::hasChanged()
 
 void ToggablePercentagesList::onToggleStartpos(CCObject *sender)
 {
-	auto checkbox = static_cast<CCMenuItemToggler *>(sender);
-	auto cell = static_cast<CCLayer *>(static_cast<CCMenu *>(checkbox->getParent())->getParent());
-	auto percentLabel = static_cast<UILabel *>(cell->getChildByID("percent-label"));
-	auto EnabledCellBG = cell->getChildByID("enabled-cell-bg");
-	auto DisabledCellBG = cell->getChildByID("disabled-cell-bg");
+	auto checkbox = typeinfo_cast<CCMenuItemToggler *>(sender);
+	auto menu = checkbox ? typeinfo_cast<CCMenu *>(checkbox->getParent()) : nullptr;
+	auto cell = menu ? typeinfo_cast<CCLayer *>(menu->getParent()) : nullptr;
+	const auto tag = checkbox ? checkbox->getTag() : -1;
+	if (!cell || tag < 0 || static_cast<std::size_t>(tag) >= m_startposes.size())
+		return;
 
+	auto percentLabel = typeinfo_cast<UILabel *>(cell->getChildByID("percent-label"_spr));
+	auto enabledCellBG = cell->getChildByID("enabled-cell-bg"_spr);
+	auto disabledCellBG = cell->getChildByID("disabled-cell-bg"_spr);
+	if (!percentLabel || !enabledCellBG || !disabledCellBG)
+		return;
+
+	const float startpos = m_startposes[static_cast<std::size_t>(tag)];
 	if (!checkbox->isToggled())
 	{
-		EnabledCellBG->setVisible(true);
-		DisabledCellBG->setVisible(false);
+		enabledCellBG->setVisible(true);
+		disabledCellBG->setVisible(false);
 		percentLabel->setVariant(UILabel::Variant::Green);
 
-		m_enabledStartposes.push_back(m_startposes[checkbox->getTag()]);
+		if (std::find(m_enabledStartposes.begin(), m_enabledStartposes.end(), startpos) == m_enabledStartposes.end())
+			m_enabledStartposes.push_back(startpos);
 		std::sort(m_enabledStartposes.begin(), m_enabledStartposes.end());
 	}
 	else
 	{
-		EnabledCellBG->setVisible(false);
-		DisabledCellBG->setVisible(true);
+		enabledCellBG->setVisible(false);
+		disabledCellBG->setVisible(true);
 		percentLabel->setVariant(UILabel::Variant::Red);
 
-		m_enabledStartposes.erase(std::remove(m_enabledStartposes.begin(), m_enabledStartposes.end(), m_startposes[checkbox->getTag()]), m_enabledStartposes.end());
+		m_enabledStartposes.erase(std::remove(m_enabledStartposes.begin(), m_enabledStartposes.end(), startpos), m_enabledStartposes.end());
 		std::sort(m_enabledStartposes.begin(), m_enabledStartposes.end());
 	}
 }

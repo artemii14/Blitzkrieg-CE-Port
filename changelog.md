@@ -1,3 +1,19 @@
+# v2.4.2
+**UNOFFICIAL community port for GD 2.2091 / Geode v6.1.0+ — not affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team.**
+
+## Geode Index guidelines & crash-safety hardening
+- **Node IDs & mod compatibility:** prefixed all remaining mod-created node IDs with `_spr` (pause/end-level buttons, session empty-state labels, percentage-list cells) and declared `zhulis.blitzkrieg` as a non-breaking conflict in `mod.json` `incompatibilities` alongside the existing in-game dual-mod warning
+- **Metadata:** wired Geode's `issues` info/URL and `links.homepage` to this port's repository/issue tracker only, and trimmed `tags` to accurate Geode Index tags (`gameplay`, `utility`, `interface`, `customization`, `bugfix`, `offline`)
+- **Preventible crashes fixed:**
+  - Fixed out-of-bounds `std::vector` slicing in **Create Profile** when a level has **1–9 start positions**, plus the missing background on the 5th non-compact cell and unchecked cell indexing when toggling 2.1/2.2 percentages
+  - Fixed **Edit Profile** and `getAllStartposesFromProfile` indexing `stages[0]` on profiles with no stages, Edit Profile silently refusing to save when no `GJGameLevel` was passed (e.g. opened from the menu), and unchecked `EditProfilePopup::create(...)->show()`
+  - Replaced JSON round-trip + unchecked `.unwrap()` profile/stage generation with direct `makeProfile` / `buildStages` and `sanitizeStartposes` (finite, clamped `0..100`, sorted, deduplicated, always includes `0%` and `100%`)
+  - Replaced unchecked `.unwrap()` calls in `Stage`, `ProfileData`, `Profile` and `getOr` JSON deserialization with typed `matjson::Value::get<T>(...).unwrapOr(...)` and per-element checks
+  - Hardened `ToggablePercentagesList::onToggleStartpos` with `typeinfo_cast`, null checks, tag bounds checks and duplicate prevention; guarded `WhiteListExport::create` and alert creation
+- **No C++ exception dependence:** removed `try/catch` from legacy `zhulis.blitzkrieg` settings import in favor of `SettingV3::load`'s non-throwing `bool` result
+- **Discord webhook safety & disclosure:** per-profile run webhooks remain **off by default** and are now labeled opt-in in Edit Profile, validated against official Discord HTTPS `/api/webhooks/<id>/<token>` endpoints both on save and before async `utils::web` send, and documented (exact payload, local storage, opt-out, secret-free default export) in `about.md`
+- **Attribution & Index docs:** added `docs/UPSTREAM_PERMISSION.md` (upstream v2.3.5 provenance, MIT modification/redistribution grant, substantive port/bugfix list, honest personal sign-off status) and `docs/GEODE_INDEX_COMPLIANCE.md`, and expanded `NOTICE.md` / `README.md`
+
 # v2.4.1
 **UNOFFICIAL community port for GD 2.2091 / Geode v6.1.0+ — not affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team.**
 

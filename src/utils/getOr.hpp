@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+#include <utility>
 
 using namespace geode::prelude;
 
@@ -8,11 +9,5 @@ using namespace geode::prelude;
 template <class T>
 T getOr(matjson::Value const &value, std::string_view key, T fallback)
 {
-  if (auto val = value.get(key))
-  {
-    auto v = val.unwrap().as<T>();
-    return v.unwrapOr(fallback);
-  }
-
-  return fallback;
+  return value.get<T>(key).unwrapOr(std::move(fallback));
 }

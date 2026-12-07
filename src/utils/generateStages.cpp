@@ -2,21 +2,48 @@
 #include <Geode/Geode.hpp>
 #include <unordered_set>
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 using namespace geode::prelude;
 
-matjson::Value generateStages(std::vector<float> sps)
+std::vector<float> sanitizeStartposes(std::vector<float> sps)
 {
-  // Guarantee the presence of 0 and 100
-  if (sps.empty() || sps.front() != 0.f)
+  constexpr float eps = 0.01f;
+
+  std::vector<float> clean;
+  clean.reserve(sps.size() + 2);
+  for (float v : sps)
   {
-    sps.insert(sps.begin(), 0.f);
+    if (!std::isfinite(v))
+      continue;
+    clean.push_back(std::clamp(v, 0.f, 100.f));
   }
-  if (sps.back() != 100.f)
+
+  clean.push_back(0.f);
+  clean.push_back(100.f);
+  std::sort(clean.begin(), clean.end());
+
+  std::vector<float> unique;
+  unique.reserve(clean.size());
+  for (float v : clean)
   {
-    sps.push_back(100.f);
+    if (unique.empty() || v - unique.back() > eps)
+      unique.push_back(v);
   }
+
+  if (unique.back() < 100.f - eps)
+    unique.push_back(100.f);
+  else
+    unique.back() = 100.f;
+
+  unique.front() = 0.f;
+  return unique;
+}
+
+std::vector<Stage> buildStages(std::vector<float> sps)
+{
+  sps = sanitizeStartposes(std::move(sps));
 
   std::vector<Stage> stages;
 
@@ -31,7 +58,7 @@ matjson::Value generateStages(std::vector<float> sps)
     float to1 = 100.f;
     std::string key1 = std::to_string(from1) + "-" + std::to_string(to1);
 
-    if (from1 != to1 && !seen.count(key1))
+    if (from1 < to1 && !seen.count(key1))
     {
       seen.insert(key1);
       stageRanges.push_back(Range{
@@ -52,7 +79,7 @@ matjson::Value generateStages(std::vector<float> sps)
       float to2 = sps[j + i];
       std::string key2 = std::to_string(from2) + "-" + std::to_string(to2);
 
-      if (from2 != to2 && !seen.count(key2))
+      if (from2 < to2 && !seen.count(key2))
       {
         seen.insert(key2);
         stageRanges.push_back(Range{
@@ -78,9 +105,14 @@ matjson::Value generateStages(std::vector<float> sps)
           .checked = false,
           .note = "",
           .completionCounter = 0,
-          .ranges = stageRanges});
+          .ranges = std::move(stageRanges)});
     }
   }
 
-  return matjson::Serialize<std::vector<Stage>>::toJson(stages);
+  return stages;
+}
+
+matjson::Value generateStages(std::vector<float> sps)
+{
+  return matjson::Serialize<std::vector<Stage>>::toJson(buildStages(std::move(sps)));
 }

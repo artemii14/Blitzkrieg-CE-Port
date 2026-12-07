@@ -34,12 +34,19 @@ Turns the **Blitzkrieg training method** (created by [Rudder](https://www.youtub
 
 - Rebranded as **`Blitzkrieg [UNOFFICIAL]`** with a separate mod ID **`artemii14.blitzkrieg-unofficial`** and badged `UNOFFICIAL / 2.2091` icons.
 - **No official links or backend calls:** official homepage/Discord/tutorial links, official server news and the original author's online startpos-copy browser (`StartposLayer`) have been removed. The in-game **News** tab is now an offline **About** tab.
-- Fixed a **pause-menu crash on GD 2.2091** (and hardened `EndLevelLayer` / `LevelInfoLayer` / startpos scanning against missing nodes).
+- Fixed a **pause-menu crash on GD 2.2091** (and hardened `EndLevelLayer` / `LevelInfoLayer` / startpos scanning against missing nodes), **Geode v6 list scroll offsets**, **short-window popup clipping**, **profile creation with fewer than 10 start positions**, and **editing profiles with empty stages or outside a level**.
+- **Geode Index alignment:** `_spr`-prefixed node IDs, checked `Result`s / non-throwing legacy settings import, `typeinfo_cast`, declared `zhulis.blitzkrieg` conflict and `issues` metadata in `mod.json`, and validated opt-in Discord webhooks. See [`docs/GEODE_INDEX_COMPLIANCE.md`](docs/GEODE_INDEX_COMPLIANCE.md) and [`docs/UPSTREAM_PERMISSION.md`](docs/UPSTREAM_PERMISSION.md).
+
+## Data & Privacy
+
+- Profiles, backups, session logs and settings are stored locally in `geode/save/artemii14.blitzkrieg-unofficial`. There is **no telemetry** and **no mod-operated or official Blitzkrieg server traffic**.
+- **Optional Discord run webhook (opt-in, disabled by default):** per profile in *Edit Profile*, you can paste your own official Discord webhook URL (`https://discord.com/api/webhooks/...`) and enable *Send run stats to Discord (opt-in)*. Closing a run then asynchronously sends only the profile name, run start/end %, completed stage X/Y (if any) and a short 7-character profile ID to that Discord webhook. Non-Discord or non-HTTPS URLs are rejected; turning the toggle off or clearing the URL stops all requests.
+- Profile export excludes secret integration data (webhook credentials) by default and shows a warning if you choose to include it.
 
 ## Installation (GD 2.2091)
 
 1. Install **Geode v6.1.0 or newer** on Geometry Dash **2.2091**.
-2. Download **`artemii14.blitzkrieg-unofficial.geode`** from [**Releases**](https://github.com/artemii14/Blitzkrieg-CE-Port/releases) (`v2.4.1` or newer, or the rolling `ci-gd2.2091` prerelease).
+2. Download **`artemii14.blitzkrieg-unofficial.geode`** from [**Releases**](https://github.com/artemii14/Blitzkrieg-CE-Port/releases) (`v2.4.2` or newer, or the rolling `ci-gd2.2091` prerelease).
 3. Place it in your `geode/mods` folder (or drag it into the Geode mods menu in-game).
 4. Geode automatically installs the required dependencies:
    - `cvolton.level-id-api` **>= v2.1.0**

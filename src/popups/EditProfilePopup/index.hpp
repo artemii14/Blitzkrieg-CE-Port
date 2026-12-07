@@ -24,7 +24,7 @@ private:
   TextInput *m_profileNameInput = nullptr;
   TextInput *m_discordWebhookInput = nullptr;
   CCMenuItemToggler *m_useWebhookCheckbox = nullptr;
-  bool m_webhookEnabled;
+  bool m_webhookEnabled = false;
   Profile *m_profile = nullptr;
   GJGameLevel *m_level = nullptr;
 
@@ -36,6 +36,7 @@ private:
   bool init(Profile *profile, GJGameLevel *level);
 
   void findStartPoses();
+  void commitChanges(const std::vector<float> &newStartposes, bool createBackup);
 
   void onSave(CCObject *);
   void onCancel(CCObject *);

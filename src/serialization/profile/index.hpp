@@ -100,8 +100,7 @@ struct matjson::Serialize<Stage>
     s.note = getOr<std::string>(value, "note", "");
     s.completionCounter = getOr<int>(value, "completionCounter", 0);
 
-    if (auto arr = value.get("ranges"))
-      s.ranges = arr.unwrap().as<std::vector<Range>>().unwrap();
+    s.ranges = value.get<std::vector<Range>>("ranges").unwrapOr(std::vector<Range>{});
 
     return geode::Ok(s);
   }
@@ -128,7 +127,11 @@ struct matjson::Serialize<std::vector<Stage>>
     if (value.isArray())
     {
       for (auto const &item : value)
-        result.push_back(item.as<Stage>().unwrap());
+      {
+        auto stage = item.as<Stage>();
+        if (stage.isOk())
+          result.push_back(stage.unwrap());
+      }
     }
     return geode::Ok(result);
   }
@@ -271,14 +274,10 @@ struct matjson::Serialize<ProfileData>
   {
     ProfileData pd;
 
-    if (auto arr = value.get("tags"))
-      pd.tags = arr.unwrap().as<std::vector<float>>().unwrap();
-    if (auto arr = value.get("stages"))
-      pd.stages = arr.unwrap().as<std::vector<Stage>>().unwrap();
-    if (auto arr = value.get("history"))
-      pd.history = arr.unwrap().as<std::map<std::string, DayStats>>().unwrapOr(std::map<std::string, DayStats>{});
-    if (auto arr = value.get("achievements"))
-      pd.achievements = arr.unwrap().as<std::map<std::string, std::time_t>>().unwrapOr(std::map<std::string, std::time_t>{});
+    pd.tags = value.get<std::vector<float>>("tags").unwrapOr(std::vector<float>{});
+    pd.stages = value.get<std::vector<Stage>>("stages").unwrapOr(std::vector<Stage>{});
+    pd.history = value.get<std::map<std::string, DayStats>>("history").unwrapOr(std::map<std::string, DayStats>{});
+    pd.achievements = value.get<std::map<std::string, std::time_t>>("achievements").unwrapOr(std::map<std::string, std::time_t>{});
 
     return geode::Ok(pd);
   }
@@ -306,8 +305,7 @@ struct matjson::Serialize<Profile>
     p.discordWebhookForRunNotifications = getOr<std::string>(value, "discordWebhookForRunNotifications", "");
     p.discordWebhookForRunNotificationsEnabled = getOr<bool>(value, "discordWebhookForRunNotificationsEnabled", false);
 
-    if (auto data = value.get("data"))
-      p.data = data.unwrap().as<ProfileData>().unwrapOr(ProfileData{});
+    p.data = value.get<ProfileData>("data").unwrapOr(ProfileData{});
     return geode::Ok(p);
   }
 

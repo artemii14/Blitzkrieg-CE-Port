@@ -106,14 +106,10 @@ bool migrateLegacySaveData()
       {
         if (auto setting = mod->getSetting(key))
         {
-          try
-          {
-            (void)setting->load(value);
-          }
-          catch (std::exception const &e)
-          {
-            log::warn("Could not import setting '{}': {}", key, e.what());
-          }
+          // SettingV3::load() validates the JSON type via json.as<T>() and
+          // returns false on mismatch instead of throwing C++ exceptions.
+          if (!setting->load(value))
+            log::warn("Skipped incompatible imported setting '{}'", key);
         }
       }
     }

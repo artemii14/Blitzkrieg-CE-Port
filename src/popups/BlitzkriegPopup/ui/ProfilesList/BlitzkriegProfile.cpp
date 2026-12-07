@@ -338,7 +338,8 @@ void BlitzkriegProfile::onUpProfile(CCObject *obj)
 
 void BlitzkriegProfile::onEditProfile(CCObject *obj)
 {
-  EditProfilePopup::create(&m_profile, m_level)->show();
+  if (auto popup = EditProfilePopup::create(&m_profile, m_level))
+    popup->show();
 }
 
 void BlitzkriegProfile::onDeleteProfile(CCObject *obj)

@@ -9,6 +9,7 @@
 #include <deque>
 #include <optional>
 
+#include "./utils/discordWebhook.hpp"
 #include "./utils/generateDSMessageByClosedRun.hpp"
 #include "./events/RunClosedEvent.hpp"
 #include "./serialization/profile/index.hpp"
@@ -155,11 +156,18 @@ public:
         m_fields->runClosedListener = RunClosedEvent().listen(
             [this](float from, float to, Profile *profile, Range *closedRange, Stage *closedStage)
             {
-                if (!profile->discordWebhookForRunNotificationsEnabled)
+                // Strictly opt-in per profile, and only to official Discord HTTPS
+                // webhook endpoints (never official Blitzkrieg servers).
+                if (!profile || !profile->discordWebhookForRunNotificationsEnabled)
+                    return ListenerResult::Propagate;
+
+                std::string webhook = trimDiscordWebhook(profile->discordWebhookForRunNotifications);
+                if (!isValidDiscordWebhookUrl(webhook))
                     return ListenerResult::Propagate;
 
                 std::string msg = generateDSMessageByClosedRun(from, to, profile, closedRange, closedStage);
-                std::string webhook = profile->discordWebhookForRunNotifications;
+                if (msg.empty())
+                    return ListenerResult::Propagate;
 
                 utils::web::MultipartForm form;
                 form.param("content", msg);

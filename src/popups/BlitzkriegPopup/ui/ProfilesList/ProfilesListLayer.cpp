@@ -337,7 +337,8 @@ void ProfilesListLayer::onExport(CCObject *obj)
 {
   auto const &profiles = GlobalStore::get()->getProfiles();
 
-  WhiteListExport::create(profiles)->show();
+  if (auto popup = WhiteListExport::create(profiles))
+    popup->show();
 }
 
 void ProfilesListLayer::onCreate(CCObject *sender)

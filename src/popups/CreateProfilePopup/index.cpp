@@ -22,6 +22,9 @@ bool CreateProfilePopup::init(GJGameLevel *level)
     return false;
   }
 
+  if (!level)
+    return false;
+
   m_level = level;
   setTitle("Create Profile");
 
@@ -107,15 +110,16 @@ bool CreateProfilePopup::init(GJGameLevel *level)
     auto leftList = CCLayer::create();
     auto rightList = CCLayer::create();
     auto percentages = i == 0 ? m_2_1_percentages : m_2_2_percentages;
-    // 5 cell will be in center with "..." text
-    std::vector<float> leftPercentages(percentages.begin(), percentages.begin() + 5);
-    std::vector<float> rightPercentages(percentages.end() - 4, percentages.end());
-    std::vector<float> combined;
-    combined.reserve(leftPercentages.size() + rightPercentages.size());
-    combined.insert(combined.end(), leftPercentages.begin(), leftPercentages.end());
-    combined.insert(combined.end(), rightPercentages.begin(), rightPercentages.end());
-
     bool useCompactLayout = percentages.size() > 9;
+
+    // 5th cell will be in center with "..." text; only slice when compact
+    std::vector<float> combined;
+    if (useCompactLayout)
+    {
+      combined.reserve(9);
+      combined.insert(combined.end(), percentages.begin(), percentages.begin() + 5);
+      combined.insert(combined.end(), percentages.end() - 4, percentages.end());
+    }
 
     const auto listCell = CCLayer::create();
     listCell->setContentSize({m_size.width - 20.f - 8.f, 20.f});
@@ -166,7 +170,7 @@ bool CreateProfilePopup::init(GJGameLevel *level)
       rangeLabel->setPosition({background->getContentWidth() / 2 + background->getPositionX(),
                                background->getContentHeight() / 2 + background->getPositionY()});
 
-      if (j != 4)
+      if (!useCompactLayout || j != 4)
         cell->addChild(background);
       cell->addChild(rangeLabel);
 
@@ -189,8 +193,9 @@ bool CreateProfilePopup::init(GJGameLevel *level)
   }
 
   // ! --- Border --- !
-  int currCellIndex = m_2_1_percentagesChecked ? 1 : 0;
-  auto *percentagesCell = CCArrayExt<CCLayer *>(m_lists->getChildren())[currCellIndex];
+  unsigned int currCellIndex = m_2_1_percentagesChecked ? 1u : 0u;
+  auto listChildren = CCArrayExt<CCLayer *>(m_lists->getChildren());
+  auto *percentagesCell = currCellIndex < listChildren.size() ? listChildren[currCellIndex] : nullptr;
 
   m_border = ListBorders::create();
   m_border->setSpriteFrames("list-top.png"_spr, "list-side.png"_spr, 2.f);
@@ -308,6 +313,9 @@ bool CreateProfilePopup::init(GJGameLevel *level)
   m_percentagesList = ToggablePercentagesList::create(
       {m_mainLayer->getContentWidth() - 24.0f, 80.0f},
       percentages);
+  if (!m_percentagesList)
+    return false;
+
   m_percentagesList->setPosition({m_mainLayer->getContentWidth() / 2.0f, m_lists->getPositionY() - m_lists->getContentHeight() - 10.0f});
   m_mainLayer->addChild(m_percentagesList);
 
@@ -327,21 +335,24 @@ void CreateProfilePopup::findStartPoses()
 
 void CreateProfilePopup::onCreateProfile(CCObject *sender)
 {
+  if (!m_input || !m_percentagesList)
+    return;
+
   std::string levelName = m_input->getString();
 
   if (levelName.length() == 0)
   {
-    const auto alert = FLAlertLayer::create(
-        "Profile Name Required",
-        "Please enter a profile name before continuing.",
-        "OK");
-    alert->show();
+    if (auto alert = FLAlertLayer::create(
+            "Profile Name Required",
+            "Please enter a profile name before continuing.",
+            "OK"))
+      alert->show();
 
     return;
   }
 
-  auto profile1 = generateProfile(levelName, m_percentagesList->getStartposes()).as<Profile>().unwrap();
-  auto profile2 = generateProfile(levelName, m_percentagesList->getEnabledStartposes()).as<Profile>().unwrap();
+  auto profile1 = makeProfile(levelName, m_percentagesList->getStartposes());
+  auto profile2 = makeProfile(levelName, m_percentagesList->getEnabledStartposes());
 
   auto profile = mergeProfiles(profile1, profile2, false);
   GlobalStore::get()->updateProfile(profile);
@@ -357,13 +368,14 @@ void CreateProfilePopup::onCreateProfile(CCObject *sender)
 
 void CreateProfilePopup::onTogglePercentages(CCObject *sender)
 {
-  if (m_percentagesCheckbox && m_border && m_lists)
+  if (m_percentagesCheckbox && m_border && m_lists && m_percentagesList)
   {
     m_border->stopAllActions();
     m_2_1_percentagesChecked = !m_2_1_percentagesChecked;
 
-    int currCellIndex = m_2_1_percentagesChecked ? 1 : 0;
-    auto *percentagesCell = CCArrayExt<CCLayer *>(m_lists->getChildren())[currCellIndex];
+    unsigned int currCellIndex = m_2_1_percentagesChecked ? 1u : 0u;
+    auto listChildren = CCArrayExt<CCLayer *>(m_lists->getChildren());
+    auto *percentagesCell = currCellIndex < listChildren.size() ? listChildren[currCellIndex] : nullptr;
 
     if (percentagesCell)
     {

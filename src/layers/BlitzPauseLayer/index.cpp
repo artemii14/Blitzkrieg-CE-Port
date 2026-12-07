@@ -14,7 +14,7 @@ void BlitzPauseLayer::customSetup()
     // mods (e.g. Eclipse Menu) may rearrange or remove it before/after us.
     if (auto leftMenu = this->getChildByIDRecursive("left-button-menu"))
     {
-        if (!leftMenu->getChildByID("blitzkrieg-button"))
+        if (!leftMenu->getChildByID("blitzkrieg-button"_spr))
         {
             if (auto modCircleLogo = CCSprite::create("logo-circle.png"_spr))
             {
@@ -24,7 +24,7 @@ void BlitzPauseLayer::customSetup()
                 {
                     modBtn->setScale(0.8f);
                     modBtn->m_baseScale = modBtn->getScale();
-                    modBtn->setID("blitzkrieg-button");
+                    modBtn->setID("blitzkrieg-button"_spr);
                     leftMenu->addChild(modBtn);
                     leftMenu->updateLayout();
                 }

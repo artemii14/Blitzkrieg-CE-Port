@@ -5,7 +5,7 @@ void BlitzEndLevelLayer::customSetup()
     EndLevelLayer::customSetup();
 
     auto hideLayerMenu = this->getChildByIDRecursive("hide-layer-menu");
-    if (!hideLayerMenu || hideLayerMenu->getChildByID("blitzkrieg-button"))
+    if (!hideLayerMenu || hideLayerMenu->getChildByID("blitzkrieg-button"_spr))
         return;
 
     auto logoSpr = CCSprite::create("logo-circle.png"_spr);
@@ -20,7 +20,7 @@ void BlitzEndLevelLayer::customSetup()
 
     modBtn->setScale(0.8f);
     modBtn->m_baseScale = modBtn->getScale();
-    modBtn->setID("blitzkrieg-button");
+    modBtn->setID("blitzkrieg-button"_spr);
 
     m_fields->m_logoSpr = logoSpr;
     m_fields->m_modBtn = modBtn;

@@ -8,23 +8,33 @@
   },
   "id": "artemii14.blitzkrieg-unofficial",
   "name": "Blitzkrieg [UNOFFICIAL]",
-  "version": "v2.4.1",
+  "version": "v2.4.2",
   "developer": "artemii14 (Unofficial Port)",
-  "description": "[UNOFFICIAL] Fan-made GD 2.2091 / Geode v6 port of Blitzkrieg (original mod by Zhulis, MIT). NOT affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team. Tracks Blitzkrieg-method practice runs; includes GD 2.2091 crash fixes.",
+  "description": "[UNOFFICIAL] Community GD 2.2091 / Geode v6 port of Blitzkrieg (original mod by Zhulis, MIT) with 2.2091 crash fixes. Tracks Blitzkrieg-method practice runs locally. Not affiliated with or endorsed by Zhulis; optional per-profile Discord run webhooks are off by default.",
   "tags": [
     "gameplay",
-    "interface",
-    "performance",
-    "enhancement",
-    "offline",
     "utility",
-    "customization"
+    "interface",
+    "customization",
+    "bugfix",
+    "offline"
   ],
   "dependencies": {
     "cvolton.level-id-api": ">=v2.1.0",
     "geode.node-ids": ">=v1.24.1"
   },
+  "incompatibilities": {
+    "zhulis.blitzkrieg": {
+      "version": "*",
+      "breaking": false
+    }
+  },
+  "issues": {
+    "info": "Unofficial community port for GD 2.2091 / Geode v6. Report bugs and crash logs ONLY on this port's GitHub issue tracker — do NOT send them to Zhulis or official Blitzkrieg support.",
+    "url": "https://github.com/artemii14/Blitzkrieg-CE-Port/issues"
+  },
   "links": {
+    "homepage": "https://github.com/artemii14/Blitzkrieg-CE-Port",
     "source": "https://github.com/artemii14/Blitzkrieg-CE-Port"
   },
   "resources": {
@@ -83,7 +93,7 @@
     "replace-practice-bar-with-blitzkrieg": {
       "type": "bool",
       "name": "Progression bar instead of practice bar",
-      "description": "Replace Geometry Dash's practice bar with this unofficial port's stage progression bar.",
+      "description": "Show this unofficial port's stage progression on the pause/level progress bar for levels linked to a Blitzkrieg profile. Turn off to keep Geometry Dash's default percentage display.",
       "default": true
     },
     "practice-bar-divisions-color": {
