@@ -1,0 +1,262 @@
+name: Build Geode Mod (GD 2.2091)
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+env:
+  GEODE_SDK_VERSION: v6.1.0
+  # Rolling prerelease used when Actions artifact storage quota is unavailable.
+  # Tag pushes (v*) publish to the matching version release instead.
+  CI_RELEASE_TAG: ci-gd2.2091
+
+# Never cancel in-flight builds (especially release tags); queue repeated pushes
+# to the same ref so they don't race while staging into the rolling prerelease.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check build need
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHOULD=true
+          # Same-repo branches already run on push; only fork PRs need pull_request.
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+            SHOULD=false
+          # When an exact v* tag already points at this commit, the tag run builds
+          # and publishes all five platforms; don't queue duplicate macOS arm64 jobs.
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            if gh api "repos/${{ github.repository }}/tags?per_page=100" \
+                --jq '.[] | select(.name | test("^v[0-9]")) | select(.commit.sha == "${{ github.sha }}") | .name' \
+                | grep -q .; then
+              echo "Commit ${{ github.sha }} is already tagged v*; tag workflow builds it."
+              SHOULD=false
+            fi
+          fi
+          echo "should_build=$SHOULD" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: ['preflight']
+    if: ${{ needs.preflight.outputs.should_build == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - name: Windows
+            os: windows-latest
+            target: Win64
+            id: win
+
+          - name: macOS
+            os: macos-latest
+            target: MacOS
+            id: mac
+
+          - name: iOS
+            os: macos-latest
+            target: iOS
+            id: ios
+
+          - name: Android32
+            os: ubuntu-latest
+            target: Android32
+            id: android32
+
+          - name: Android64
+            os: ubuntu-latest
+            target: Android64
+            id: android64
+
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          combine: false
+          target: ${{ matrix.config.target }}
+          sdk: ${{ env.GEODE_SDK_VERSION }}
+
+      - name: Collect compile errors on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.config.name }}
+        run: |
+          cmake --build build -- -k 0 > full-build.log 2>&1 || true
+          PY_BIN="$(command -v python3 || command -v python)"
+          "$PY_BIN" - <<'PY' > errors.md
+          import os, re
+          repo_root = os.getcwd()
+          with open('full-build.log', errors='replace') as f:
+              log = f.read()
+          log = log.replace(repo_root + '/', '').replace(repo_root + '\\', '')
+          out = []
+          cur_file = ''
+          for line in log.splitlines():
+              m = re.search(r'(src[/\\][^:\s]+\.(?:cpp|hpp|h)):(\d+):(\d+):', line)
+              if m:
+                  cur_file = f"{m.group(1).replace(chr(92), '/')}:{m.group(2)}"
+              if 'error:' in line or re.search(r'\berror C\d+:', line):
+                  item = f"- **{cur_file}** `{line.strip()[:400]}`"
+                  if item not in out:
+                      out.append(item)
+          print(f"### {os.environ['TARGET']} — {len(out)} unique error lines")
+          for item in out[:60]:
+              print(item)
+          PY
+          BODY=$(cat errors.md)
+          if [[ "$BODY" == *"— 0 unique"* ]]; then
+            BODY="### ${TARGET} failed without parsed compiler errors (check link/package step)"
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/comments" -f body="$BODY" --silent || true
+
+      - name: Stage platform package in GitHub Release
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PART_ID: ${{ matrix.config.id }}
+          BUILD_OUTPUT: ${{ steps.build.outputs.build-output }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            REL_TAG="${{ github.ref_name }}"
+          else
+            REL_TAG="${{ env.CI_RELEASE_TAG }}"
+          fi
+          PART_NAME="part-${REL_TAG}-${PART_ID}-${GITHUB_RUN_ID}.geode"
+          PKG=$(find "$BUILD_OUTPUT" -name '*.geode' -type f | head -n 1)
+          test -n "$PKG"
+          cp "$PKG" "$PART_NAME"
+
+          for attempt in 1 2 3 4 5; do
+            if ! gh release view "$REL_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+              if [ "${{ github.ref_type }}" = "tag" ]; then
+                gh release create "$REL_TAG" --prerelease \
+                  --title "Blitzkrieg [UNOFFICIAL] ${REL_TAG} (GD 2.2091 / Geode v6)" \
+                  --notes "Building multi-platform package..." \
+                  --repo "${{ github.repository }}" || true
+              else
+                gh release create "$REL_TAG" --prerelease --target "$GITHUB_SHA" \
+                  --title "Blitzkrieg [UNOFFICIAL] CI build (GD 2.2091 / Geode v6.1.0)" \
+                  --notes "UNOFFICIAL fan-made GD 2.2091 port (not affiliated with Zhulis). Download \`artemii14.blitzkrieg-unofficial.geode\` below." \
+                  --repo "${{ github.repository }}" || true
+              fi
+            fi
+            if gh release upload "$REL_TAG" "$PART_NAME" --clobber --repo "${{ github.repository }}"; then
+              break
+            fi
+            sleep 3
+            if [ "$attempt" = "5" ]; then
+              exit 1
+            fi
+          done
+
+  package:
+    name: Package builds
+    runs-on: ubuntu-latest
+    needs: ['preflight', 'build']
+    if: ${{ needs.preflight.outputs.should_build == 'true' && needs.build.result == 'success' && github.event_name != 'pull_request' }}
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: geode-sdk/cli/.github/actions/setup@main
+
+      - name: Merge platform packages and publish .geode
+        id: merge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            REL_TAG="${{ github.ref_name }}"
+          else
+            REL_TAG="${{ env.CI_RELEASE_TAG }}"
+          fi
+          mkdir -p parts out
+
+          for id in win mac android32 android64 ios; do
+            ASSET="part-${REL_TAG}-${id}-${GITHUB_RUN_ID}.geode"
+            gh release download "$REL_TAG" -p "$ASSET" -O "parts/${id}.geode" --repo "${{ github.repository }}"
+          done
+
+          # `geode package merge` writes the merged result into the first input file.
+          geode package merge --zstd --optimize-pngs \
+            parts/win.geode parts/mac.geode parts/android32.geode parts/android64.geode parts/ios.geode
+          cp parts/win.geode out/artemii14.blitzkrieg-unofficial.geode
+
+          RELEASE_JSON=$(gh api "repos/${{ github.repository }}/releases/tags/${REL_TAG}")
+          RELEASE_ID=$(echo "$RELEASE_JSON" | jq -r '.id')
+          for id in win mac android32 android64 ios; do
+            ASSET="part-${REL_TAG}-${id}-${GITHUB_RUN_ID}.geode"
+            ASSET_ID=$(echo "$RELEASE_JSON" | jq -r --arg n "$ASSET" '.assets[] | select(.name == $n) | .id')
+            if [ -n "$ASSET_ID" ] && [ "$ASSET_ID" != "null" ]; then
+              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/${ASSET_ID}" >/dev/null
+            fi
+          done
+
+          gh release upload "$REL_TAG" out/artemii14.blitzkrieg-unofficial.geode --clobber --repo "${{ github.repository }}"
+
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${REL_TAG#v}"
+            awk -v ver="$VERSION" '
+              $0 == "# v" ver { found=1 }
+              found && /^# v/ && $0 != "# v" ver { exit }
+              found { print }
+            ' changelog.md > release-notes.md
+            if [ ! -s release-notes.md ]; then
+              echo "Blitzkrieg [UNOFFICIAL] ${REL_TAG} for Geometry Dash 2.2091 (Geode v6.1.0+). Unofficial fan-made port, not affiliated with Zhulis." > release-notes.md
+            fi
+            gh release edit "$REL_TAG" --prerelease=false \
+              --title "Blitzkrieg [UNOFFICIAL] ${REL_TAG} (GD 2.2091 / Geode v6)" \
+              --notes-file release-notes.md \
+              --repo "${{ github.repository }}"
+          fi
+
+          echo "output=$(realpath out)" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${REL_TAG}" >> "$GITHUB_OUTPUT"
+
+      # Also expose a normal Actions artifact whenever the account has artifact quota available.
+      - name: Upload Actions artifact (if quota available)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: blitzkrieg-unofficial-gd2.2091
+          path: out/artemii14.blitzkrieg-unofficial.geode
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Summary
+        shell: bash
+        run: |
+          REL_TAG="${{ steps.merge.outputs.release_tag }}"
+          echo "## Build complete: \`artemii14.blitzkrieg-unofficial.geode\` (GD 2.2091 / Geode v6.1.0)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Platforms: Windows x64, macOS, iOS, Android 32-bit, Android 64-bit." >> "$GITHUB_STEP_SUMMARY"
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/${REL_TAG}/artemii14.blitzkrieg-unofficial.geode" >> "$GITHUB_STEP_SUMMARY"
