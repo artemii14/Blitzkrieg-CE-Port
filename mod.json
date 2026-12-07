@@ -6,11 +6,11 @@
     "mac": "2.2091",
     "ios": "2.2091"
   },
-  "id": "zhulis.blitzkrieg",
-  "name": "Blitzkrieg",
-  "version": "v2.3.7",
-  "developer": "Zhulis",
-  "description": "Automatic practice progression tracker for GD",
+  "id": "artemii14.blitzkrieg-unofficial",
+  "name": "Blitzkrieg [UNOFFICIAL]",
+  "version": "v2.4.0",
+  "developer": "artemii14 (Unofficial Port)",
+  "description": "[UNOFFICIAL] Fan-made GD 2.2091 / Geode v6 port of Blitzkrieg (original mod by Zhulis, MIT). NOT affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team. Tracks Blitzkrieg-method practice runs; includes GD 2.2091 crash fixes.",
   "tags": [
     "gameplay",
     "interface",
@@ -25,14 +25,11 @@
     "geode.node-ids": ">=v1.24.1"
   },
   "links": {
-    "homepage": "https://www.blitzkrieg-mod.com",
-    "community": "https://discord.gg/duuG4RqJKh",
-    "source": "https://github.com/ZhulinskiiDanil/blitzkrieg"
+    "source": "https://github.com/artemii14/Blitzkrieg-CE-Port"
   },
   "resources": {
     "sprites": [
       "resources/logo-circle.png",
-      "resources/startpos-button.png",
       "resources/sprites/*.png",
       "resources/sprites/range/*.png",
       "resources/sprites/tabs/*.png"
@@ -85,8 +82,8 @@
     },
     "replace-practice-bar-with-blitzkrieg": {
       "type": "bool",
-      "name": "Blitzkrieg instead of practice bar",
-      "description": "Replace Geometry Dash's practice bar with the Blitzkrieg progression bar.",
+      "name": "Progression bar instead of practice bar",
+      "description": "Replace Geometry Dash's practice bar with this unofficial port's stage progression bar.",
       "default": true
     },
     "practice-bar-divisions-color": {
@@ -111,7 +108,7 @@
     "practice-bar-divisions-transparency": {
       "type": "float",
       "name": "Stage divider opacity",
-      "description": "Opacity of stage division markers in the Blitzkrieg progression bar.",
+      "description": "Opacity of stage division markers in the progression bar.",
       "default": 0.4,
       "min": 0.1,
       "max": 1,
@@ -154,13 +151,13 @@
     },
     "ignore-built-in-game-sfx": {
       "name": "Ignore the game's built-in SFX",
-      "description": "Mute Geometry Dash's built-in sound effects while Blitzkrieg SFX are active.",
+      "description": "Mute Geometry Dash's built-in sound effects while tracker SFX are active.",
       "type": "bool",
       "default": false
     },
     "sfx-volume": {
       "name": "SFX volume",
-      "description": "Set the volume of Blitzkrieg progress and stage sounds.",
+      "description": "Set the volume of progress and stage completion sounds.",
       "type": "float",
       "default": 1,
       "min": 0,
@@ -318,7 +315,7 @@
     "debug-actions": {
       "type": "button",
       "name": "Debug logs",
-      "description": "Logs are saved to the <cy>geode/logs</c> folder. Send the newest <cy>.log</c> file when reporting a bug.",
+      "description": "Logs are saved to the <cy>geode/logs</c> folder. Send the newest <cy>.log</c> file ONLY to <cy>github.com/artemii14/Blitzkrieg-CE-Port/issues</c> — do NOT send logs from this unofficial port to the official Blitzkrieg developers.",
       "buttons": {
         "open-logs-folder": "Open Logs Folder"
       }

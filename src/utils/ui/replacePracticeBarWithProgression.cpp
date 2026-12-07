@@ -49,7 +49,7 @@ void replacePracticeBarWithProgression(
         metaInfo.currStageTotalRanges);
   }
 
-  practiceModeLabel->setString("Blitzkrieg progression");
+  practiceModeLabel->setString("Blitzkrieg [UNOFFICIAL]");
   practiceModePercentage->setString(newLabelText.c_str());
   practiceModePercentage->setScale(practiceModePercentage->getScale() * .75f);
 

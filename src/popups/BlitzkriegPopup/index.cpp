@@ -27,6 +27,8 @@ bool BlitzkriegPopup::init(GJGameLevel *level)
   if (!Popup::init(420, 250, "GJ_square01_custom.png"_spr))
     return false;
 
+  setTitle("Blitzkrieg [UNOFFICIAL]");
+
   if (!Mod::get()->hasSavedValue("sort-stage-runs-asc-enabled"))
     Mod::get()->setSavedValue("sort-stage-runs-asc-enabled", true);
   if (!Mod::get()->hasSavedValue("hide-stage-completed-runs-enabled"))
@@ -98,8 +100,8 @@ void BlitzkriegPopup::drawContent()
       drawGoals();
     else if (btnId == "backups-tab"_spr)
       drawBackups();
-    else if (btnId == "news-tab"_spr)
-      drawNewsSection();
+    else if (btnId == "about-tab"_spr)
+      drawAboutSection();
   }
 }
 
@@ -292,18 +294,66 @@ void BlitzkriegPopup::drawBackups()
   contentContainers.push_back(m_backupsNode);
 }
 
-void BlitzkriegPopup::drawNewsSection()
+void BlitzkriegPopup::drawAboutSection()
 {
-  m_helpNode = CCNode::create();
-  m_helpNode->setID("blitzkrieg-popup-help"_spr);
-  m_helpNode->setTag(4);
+  m_aboutNode = CCNode::create();
+  m_aboutNode->setID("blitzkrieg-popup-about"_spr);
+  m_aboutNode->setTag(4);
+  m_aboutNode->setContentSize(m_size);
 
-  // ! --- NewsLayer --- !
-  auto helpLayer = NewsLayer::create(m_size);
-  m_helpNode->addChild(helpLayer);
+  auto title = CCLabelBMFont::create("UNOFFICIAL GD 2.2091 PORT", "goldFont.fnt");
+  title->setScale(0.7f);
+  title->setPosition({m_size.width / 2.f, m_size.height - 28.f});
+  m_aboutNode->addChild(title);
 
-  m_mainLayer->addChild(m_helpNode);
-  contentContainers.push_back(m_helpNode);
+  const auto modVersion = Mod::get()->getVersion().toNonVString();
+  const std::string aboutText = fmt::format(
+      "<co>This is an UNOFFICIAL fan-made port</c> of the Blitzkrieg practice "
+      "tracker to Geometry Dash 2.2091 / Geode v6 (build v{}).\n\n"
+      "<cr>Not affiliated with, endorsed by, or supported by Zhulis or the "
+      "official Blitzkrieg team.</c> Please do <cr>not</c> send bug reports or "
+      "crash logs from this build to the official Blitzkrieg Discord or developers.\n\n"
+      "Official news, community links and the original author's online "
+      "startpos-copy API have been removed from this port. It uses its own mod "
+      "ID (<cy>{}</c>) so Geode never confuses it with the official release.\n\n"
+      "<cy>Credits & license</c>\n"
+      "- Original Blitzkrieg mod: Zhulis (Zhulynskyi Danylo), MIT License.\n"
+      "- Blitzkrieg training method: Rudder.\n"
+      "- Unofficial GD 2.2091 port & crash fixes: artemii14, MIT License.\n\n"
+      "Report issues with this port only on its GitHub repository:",
+      modVersion,
+      Mod::get()->getID());
+
+  const float scrollW = m_size.width - 28.f;
+  const float scrollH = m_size.height - 92.f;
+  auto textArea = SimpleTextArea::create(aboutText, "chatFont.fnt", 0.52f, scrollW - 8.f);
+  textArea->setWrappingMode(WrappingMode::WORD_WRAP);
+
+  const float contentH = std::max(scrollH, textArea->getScaledContentHeight() + 8.f);
+  auto scroll = ScrollLayer::create({scrollW, scrollH});
+  scroll->m_contentLayer->setContentSize({scrollW, contentH});
+  textArea->setAnchorPoint({0.5f, 1.f});
+  textArea->setPosition({scrollW / 2.f, contentH - 4.f});
+  scroll->m_contentLayer->addChild(textArea);
+  scroll->setPosition({14.f, 50.f});
+  scroll->scrollToTop();
+  m_aboutNode->addChild(scroll);
+
+  auto menu = CCMenu::create();
+  menu->setPosition({0.f, 0.f});
+  auto repoSpr = ButtonSprite::create("Port GitHub (Issues)", 150, true, "goldFont.fnt", "GJ_button_01.png", 26.f, 0.7f);
+  auto repoBtn = CCMenuItemSpriteExtra::create(repoSpr, this, menu_selector(BlitzkriegPopup::onOpenRepo));
+  menu->addChild(repoBtn);
+  menu->setPosition({m_size.width / 2.f, 27.f});
+  m_aboutNode->addChild(menu);
+
+  m_mainLayer->addChild(m_aboutNode);
+  contentContainers.push_back(m_aboutNode);
+}
+
+void BlitzkriegPopup::onOpenRepo(CCObject *)
+{
+  geode::utils::web::openLinkInBrowser("https://github.com/artemii14/Blitzkrieg-CE-Port/issues");
 }
 
 void BlitzkriegPopup::drawTabs()
@@ -331,7 +381,7 @@ void BlitzkriegPopup::drawTabs()
       {"session-tab"_spr, "Session", "tab-icon-session.png"_spr},
       {"goals-tab"_spr, "Goals", "tab-icon-goals.png"_spr},
       {"backups-tab"_spr, "Backups", "tab-icon-backups.png"_spr},
-      {"news-tab"_spr, "News", "tab-icon-news.png"_spr},
+      {"about-tab"_spr, "About", "tab-icon-about.png"_spr},
   };
 
   auto oldTabsNode = m_mainLayer->getChildByID("blitzkrieg-popup-tabs-node"_spr);
@@ -389,15 +439,18 @@ void BlitzkriegPopup::drawTabs()
   m_mainLayer->addChild(tabsNode);
 
   // ! --- Options Button --- !
-  CCNode *m = m_closeBtn->getParent();
+  CCNode *m = m_closeBtn && m_closeBtn->getParent() ? m_closeBtn->getParent() : static_cast<CCNode *>(m_mainLayer);
   CCSprite *settingsSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
-  settingsSpr->setScale(0.8f);
+  if (settingsSpr)
+  {
+    settingsSpr->setScale(0.8f);
 
-  CCMenuItemSpriteExtra *settingsBtn = CCMenuItemSpriteExtra::create(settingsSpr, this, menu_selector(BlitzkriegPopup::onSettingsButton));
+    CCMenuItemSpriteExtra *settingsBtn = CCMenuItemSpriteExtra::create(settingsSpr, this, menu_selector(BlitzkriegPopup::onSettingsButton));
 
-  settingsBtn->setPositionX(this->m_bgSprite->getContentWidth() - 3);
-  settingsBtn->setPositionY(3);
-  m->addChild(settingsBtn);
+    settingsBtn->setPositionX(this->m_bgSprite->getContentWidth() - 3);
+    settingsBtn->setPositionY(3);
+    m->addChild(settingsBtn);
+  }
 }
 
 // Tabs change width when activated, so the row is laid out manually.

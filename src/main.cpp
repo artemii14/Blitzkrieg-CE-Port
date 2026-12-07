@@ -2,6 +2,7 @@
 #include <Geode/binding/FMODAudioEngine.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/ui/Notification.hpp>
 
 #include <chrono>
 #include <ctime>
@@ -16,16 +17,86 @@
 #include "./store/BackupStore/BackupStore.hpp"
 #include "./store/Achievements/Achievements.hpp"
 #include "./utils/playSfx.hpp"
+#include "./utils/migrateLegacySaveData.hpp"
 
 using namespace geode::prelude;
 
+namespace
+{
+    void showUnofficialNoticeIfNeeded()
+    {
+        auto *mod = Mod::get();
+        if (!mod)
+            return;
+
+        static bool warnedBothLoaded = false;
+        if (!warnedBothLoaded && Loader::get()->isModLoaded("zhulis.blitzkrieg"))
+        {
+            warnedBothLoaded = true;
+            FLAlertLayer::create(
+                "Disable Official Blitzkrieg",
+                "Both <cg>Blitzkrieg (official)</c> and <cy>Blitzkrieg [UNOFFICIAL]</cy> "
+                "are currently enabled.\n\n"
+                "Any existing saves from the official ID have been <cy>copied</cy> to the "
+                "unofficial port. Please <co>disable the official zhulis.blitzkrieg mod</co> in the Geode menu "
+                "(keep save data) and restart the game so attempts are not tracked twice.",
+                "OK")
+                ->show();
+            return;
+        }
+
+        const bool imported = mod->getSavedValue<bool>("unofficial-save-imported-from-official-id");
+
+        if (imported && !mod->getSavedValue<bool>("unofficial-import-notice-shown"))
+        {
+            mod->setSavedValue("unofficial-import-notice-shown", true);
+            FLAlertLayer::create(
+                "Blitzkrieg [UNOFFICIAL] Port",
+                "Your <cy>profiles, backups, session logs and settings</c> were imported from "
+                "<cg>zhulis.blitzkrieg</c> into <cy>artemii14.blitzkrieg-unofficial</c>.\n\n"
+                "This is an <co>unofficial fan-made port</co> to GD 2.2091 / Geode v6, "
+                "<cr>not affiliated with or supported by Zhulis</c>. Please report bugs "
+                "only on <cy>github.com/artemii14/Blitzkrieg-CE-Port</c>.\n\n"
+                "<cb>You can now disable/uninstall the old official build (without deleting its saves).</c>",
+                "OK")
+                ->show();
+            return;
+        }
+
+        if (!mod->getSavedValue<bool>("unofficial-port-notice-shown"))
+        {
+            mod->setSavedValue("unofficial-port-notice-shown", true);
+            Notification::create(
+                "Blitzkrieg [UNOFFICIAL] GD 2.2091 port — not affiliated with Zhulis",
+                NotificationIcon::Info,
+                6.f)
+                ->show();
+        }
+    }
+}
+
 $on_mod(Loaded)
 {
+    migrateLegacySaveData();
+
     // The session log can be large, read it before the first attempt
     SessionStore::get();
 
     BackupStore::get()->createAutomaticIfDue();
 }
+
+class $modify(BlitzUnofficialMenuLayer, MenuLayer)
+{
+    bool init()
+    {
+        if (!MenuLayer::init())
+            return false;
+
+        geode::queueInMainThread([]
+                                 { showUnofficialNoticeIfNeeded(); });
+        return true;
+    }
+};
 
 class $modify(BlitzPlayLayer, PlayLayer)
 {

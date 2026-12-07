@@ -1,10 +1,22 @@
-# v2.3.7
+# v2.4.0
+**UNOFFICIAL community port for GD 2.2091 / Geode v6.1.0+ — not affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team. Original mod by Zhulynskyi Danylo (MIT License).**
+
+## Unofficial rebranding & separation from the official mod
+- Renamed to **Blitzkrieg [UNOFFICIAL]** and changed mod ID to **`artemii14.blitzkrieg-unofficial`** (`artemii14.blitzkrieg-unofficial.geode`) so Geode never confuses it with or overwrites the official `zhulis.blitzkrieg` mod
+- Added explicit non-affiliation disclaimers in the mod description, About page, popup title, progression bar label, first-launch notice, README and `NOTICE.md`; badged both mod icons with **UNOFFICIAL / 2.2091**
+- Preserved original MIT copyright attribution (`Copyright (c) 2026 Zhulynskyi Danylo`) and credited Rudder for the Blitzkrieg training method
+- Removed official website/Discord/tutorial links, first-person official copy and `<mod:zsa.percentage-toggle>` embed
+- Removed all calls to the original author's backend API: the online startpos-copy browser (`StartposLayer`) and the official news feed (`NewsLayer`) are gone; the News tab was replaced with an offline **About** tab explaining the port's unofficial status
+- **Preserves your saves:** on first launch, existing profiles, backups, session logs, saved values and settings are automatically copied from `zhulis.blitzkrieg` (originals are left untouched and existing port saves are never overwritten)
+- Warns in-game if the official `zhulis.blitzkrieg` mod is still enabled alongside the port (disable the old one so attempts are not tracked twice)
+- Report bugs **only** at https://github.com/artemii14/Blitzkrieg-CE-Port/issues — do not send logs from this port to the official Blitzkrieg developers
+
+## GD 2.2091 crash fixes (previously staged as unreleased v2.3.7)
 - Fixed a crash when opening the pause menu: `left-button-menu` and progress nodes live inside `main-layer`, so lookups are now recursive and null-checked (also safe alongside Eclipse Menu's pause hooks)
 - Added support for GD 2.2091's unified pause progress bar (`progress-bar` / `current-bar`) alongside the legacy practice bar
 - Hardened `EndLevelLayer`, `LevelInfoLayer`, `LevelSearchLayer` and startpos scanning against missing nodes or a missing `PlayLayer`
-- Fixed unhandled `std::bad_optional_access` when the startpos API returns invalid JSON
 
-# v2.3.6
+# v2.3.6 (Unofficial GD 2.2091 port)
 - Ported to Geometry Dash 2.2091 on Geode v6.1.0 (Windows, macOS, iOS, Android32 and Android64)
 - Updated to `cvolton.level-id-api` v2.1.0+ and `geode.node-ids` v1.24.1+
 - Migrated file storage, backups, file settings and file dialogs from `std::filesystem` to `asp::fs`

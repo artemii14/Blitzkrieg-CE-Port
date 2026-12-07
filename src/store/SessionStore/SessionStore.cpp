@@ -163,7 +163,7 @@ geode::Result<asp::fs::Path> SessionStore::exportToFile() const
     text += '\n';
   };
 
-  line("Blitzkrieg session log");
+  line("Blitzkrieg [UNOFFICIAL] port session log");
   line(fmt::format("Started: {}", formatTime(m_startedAt, "%Y-%m-%d %H:%M:%S")));
   line(fmt::format("Exported: {}", formatTime(now, "%Y-%m-%d %H:%M:%S")));
   line(fmt::format("Attempts: {}", m_attempts.size()));

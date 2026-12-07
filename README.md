@@ -1,144 +1,114 @@
-# Blitzkrieg (GD 2.2091 Port)
+# Blitzkrieg [UNOFFICIAL] — GD 2.2091 Port
 
-> **Geometry Dash 2.2091 / Geode v6.1.0 port** of [ZhulinskiiDanil/blitzkrieg](https://github.com/ZhulinskiiDanil/blitzkrieg) v2.3.5 (originally for GD 2.2081 / Geode v5).
-> Builds for **Windows, macOS, iOS, Android 32-bit and Android 64-bit** on GitHub Actions.
+> ### ⚠️ UNOFFICIAL COMMUNITY PORT — NOT THE OFFICIAL BLITZKRIEG MOD
+>
+> This repository is an **unofficial, fan-made port** of the MIT-licensed [Blitzkrieg](https://github.com/ZhulinskiiDanil/blitzkrieg) mod v2.3.5 (originally for GD 2.2081 / Geode v5 by **Zhulynskyi Danylo / Zhulis**) to **Geometry Dash 2.2091 / Geode v6.1.0+**, with additional GD 2.2091 crash fixes.
+>
+> **Not affiliated with, endorsed by, sponsored by, or supported by Zhulis, the official Blitzkrieg team, or RobTop Games.**
+> **Do NOT report bugs or send crash logs from this port to the official Blitzkrieg Discord or developers.**
+> See [`NOTICE.md`](NOTICE.md) for full attribution and non-affiliation details.
 
-**Blitzkrieg** turns the Blitzkrieg training method into an automatic practice tracker for Geometry Dash.
+[![Build Geode Mod (GD 2.2091)](https://github.com/artemii14/Blitzkrieg-CE-Port/actions/workflows/multi-platform.yml/badge.svg)](https://github.com/artemii14/Blitzkrieg-CE-Port/actions/workflows/multi-platform.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE.txt)
 
-No spreadsheets. No manual run tracking.
+Builds for **Windows, macOS, iOS, Android 32-bit and Android 64-bit** on GitHub Actions, packaged into a single multi-platform **`artemii14.blitzkrieg-unofficial.geode`**.
 
-Create a profile, play the level, and let the mod track your **runs, stages, attempts, playtime, and progress** automatically.
+## What it does
 
-## Features
+Turns the **Blitzkrieg training method** (created by [Rudder](https://www.youtube.com/@TheRealRudder)) into an automatic practice tracker for Geometry Dash: create a profile for a startpos copy, play the level, and the mod tracks your **runs, stages, attempts, playtime, and progress** automatically — no spreadsheets.
+
+### Features
 
 - **Automatic run tracking** during gameplay
 - **Attempts and playtime** tracked per range and stage
-- **Best Run** tracking for each range
-- **First Clear** statistics
+- **Best Run** and **First Clear** statistics
 - **Repeated passes** and pass-rate tracking
-- **Stage Browser** for completed and upcoming stages
-- **Stage Graph** for attempts and playtime
-- **Multi-Level Profiles** for sharing progress between level copies
-- **Noclip and speedhack detection** so invalid runs can be ignored
-- **Custom notifications and SFX**
-- **Streamer Mode**
-- **Curated startpos copies**
+- **Stage Browser** and **Stage Graph**
+- **Multi-Level Profiles** (share progress between a startpos copy and the original level)
+- **Noclip and speedhack detection** so invalid runs are ignored
+- **Custom notifications and SFX**, **Streamer Mode**
+- **Automatic local backups**
+- **Automatic save import** from the official `zhulis.blitzkrieg` mod ID (see below)
 
-## Quick Start
+### Differences from the official mod
 
-1. Create or find a level copy with **start positions**. Around **12-18 start positions** is recommended.
-2. Open Blitzkrieg and create a profile.
-3. Blitzkrieg generates the training stages automatically.
-4. Start playing.
-
-The same profile can be connected to multiple levels, for example a startpos copy and the original level.
-
-## How Runs Are Assigned
-
-Each gameplay attempt is assigned to exactly one range. Only that range receives `attempts`, `timePlayed`, `bestRun`, and a possible `PASS`.
-
-Blitzkrieg first collects all ranges actually touched by the run. If at least one touched range is unchecked, checked ranges are ignored for target selection.
-
-Among touched unchecked ranges, the mod first prefers a range the run can fully complete. If several are passable, the range with the smallest `from` is selected; if `from` is equal, the smaller range is preferred.
-
-If no unchecked range can be completed, the attempt is assigned to the unchecked range that was covered the most proportionally by the run.
-
-If all touched ranges are already checked, the same idea is applied to checked ranges. A fully covered checked range still counts as another pass.
-
-```text
-Touched(range) =
-    min(runEnd, to) - max(runStart, from) > eps
-
-Passable(range) =
-    runStart <= range.from + eps
-    &&
-    runEnd + eps >= range.to
-
-Coverage(range) =
-    overlap / (range.to - range.from)
-
-1 attempt -> 1 target range
-```
-
-### Examples
-
-```text
-20->40 | 10->30 unchecked, 20->30 unchecked, 30->40 unchecked
--> 20->30 stats + PASS
-
-25->28 | 10->30 unchecked, 20->35 unchecked, 25->40 unchecked
--> 25->40 stats
-
-40->60 | 30->50 unchecked, 50->70 unchecked
--> 30->50 stats
-
-65->100 | 50->70 checked, 70->85 unchecked, 85->100 unchecked
--> 70->85 stats + PASS
-
-0->100 | 0->20 checked, 20->40 checked, 40->60 unchecked,
-          60->80 unchecked, 80->100 unchecked
--> 40->60 stats + PASS
-```
-
-The important rule is simple: one attempt always belongs to one target range. Stats and `PASS` are never split between different ranges.
-
-## Recommended Setup
-
-For the most reliable tracking, using **2.1% percentages** while practicing Blitzkrieg is recommended.
-
-The mod can be used together with `zsa.percentage-toggle`.
-
-## Tutorials
-
-- **English:** https://youtu.be/v2CqPpV1kds
-- **Spanish:** https://youtu.be/3zeuT4ggzZk
-- **Russian:** https://youtu.be/d6jAYVD1144
+- Rebranded as **`Blitzkrieg [UNOFFICIAL]`** with a separate mod ID **`artemii14.blitzkrieg-unofficial`** and badged `UNOFFICIAL / 2.2091` icons.
+- **No official links or backend calls:** official homepage/Discord/tutorial links, official server news and the original author's online startpos-copy browser (`StartposLayer`) have been removed. The in-game **News** tab is now an offline **About** tab.
+- Fixed a **pause-menu crash on GD 2.2091** (and hardened `EndLevelLayer` / `LevelInfoLayer` / startpos scanning against missing nodes).
 
 ## Installation (GD 2.2091)
 
-1. Install **Geode v6.1.0 or newer** for Geometry Dash **2.2091**.
-2. Download **`zhulis.blitzkrieg.geode`** from **Releases** (`v2.3.7` or the latest `ci-gd2.2091` CI build). If your GitHub account has Actions artifact quota available, it is also attached to each successful Actions run as `zhulis.blitzkrieg-gd2.2091`.
-3. Place it in `geode/mods` (or drag it into the Geode mods menu).
-4. Make sure the required dependencies are installed (Geode downloads them automatically):
+1. Install **Geode v6.1.0 or newer** on Geometry Dash **2.2091**.
+2. Download **`artemii14.blitzkrieg-unofficial.geode`** from [**Releases**](https://github.com/artemii14/Blitzkrieg-CE-Port/releases) (`v2.4.0` or newer, or the rolling `ci-gd2.2091` prerelease).
+3. Place it in your `geode/mods` folder (or drag it into the Geode mods menu in-game).
+4. Geode automatically installs the required dependencies:
    - `cvolton.level-id-api` **>= v2.1.0**
    - `geode.node-ids` **>= v1.24.1**
 
-Existing profiles and session data are kept unchanged — this port keeps the same `zhulis.blitzkrieg` mod ID and save layout.
+### Keeping your existing profiles & saves
 
-## Building on GitHub Actions
+Because this port uses a new mod ID, on **first launch** it automatically copies (without deleting the originals and without overwriting any existing port saves) from `geode/save/zhulis.blitzkrieg/` into `geode/save/artemii14.blitzkrieg-unofficial/`:
 
-The workflow in [`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml) compiles all five platforms against Geode SDK **v6.1.0** and GD **2.2091** bindings, then merges them into a single multi-platform `zhulis.blitzkrieg.geode`:
+- `profiles/` and `backups/`
+- `session.json` and `session-logs/`
+- `saved.json` (also merged into memory)
+- `settings.json` (also applied immediately)
 
-- **Every push / manual run** (`Actions → Build Geode Mod (GD 2.2091) → Run workflow`) updates the rolling prerelease **`ci-gd2.2091`** with the merged `zhulis.blitzkrieg.geode`. Release assets are used for staging so builds still publish when the account's 500 MB private-repo Actions artifact quota is full; an Actions artifact is also uploaded whenever quota is available.
-- **Pushing a `v*` tag** (for example `git tag v2.3.6 && git push origin v2.3.6`) publishes `zhulis.blitzkrieg.geode` to the GitHub Release for that tag, using the matching section of `changelog.md` as release notes.
-- Pull requests from forks build all five platforms without touching Releases.
+**Important:** if you previously had the official `zhulis.blitzkrieg` installed, **disable it** in Geode (choose *keep save data*) and restart the game so both mods don't hook gameplay at the same time. The port shows an in-game reminder if both are enabled.
 
-### Building locally
+## Quick Start
+
+1. Create or find a level copy with **start positions** (around **12–18** recommended).
+2. Open **Blitzkrieg [UNOFFICIAL]** from the pause menu, level page or end screen and create a profile.
+3. Training stages are generated automatically.
+4. Start playing.
+
+For the most reliable tracking, using **2.1% percentages** (for example `zsa.percentage-toggle`) is recommended.
+
+### How runs are assigned
+
+Each gameplay attempt is assigned to exactly one range. Only that range receives `attempts`, `timePlayed`, `bestRun`, and a possible `PASS`.
+
+The mod first collects all ranges touched by the run. If at least one touched range is unchecked, checked ranges are ignored for target selection. Among touched unchecked ranges, it prefers a range the run fully completes (smallest `from`, then smaller range); otherwise it picks the unchecked range with the largest proportional coverage. If all touched ranges are checked, the same rule is applied to checked ranges.
+
+```text
+Touched(range)   = min(runEnd, to) - max(runStart, from) > eps
+Passable(range)  = runStart <= range.from + eps && runEnd + eps >= range.to
+Coverage(range)  = overlap / (range.to - range.from)
+1 attempt        -> 1 target range
+```
+
+## Building
+
+### GitHub Actions
+
+[`.github/workflows/multi-platform.yml`](.github/workflows/multi-platform.yml) compiles all five platforms against Geode SDK **v6.1.0** / GD **2.2091** bindings and merges them into `artemii14.blitzkrieg-unofficial.geode`:
+
+- **Push / manual dispatch** updates the rolling prerelease **`ci-gd2.2091`**. Release assets are used for staging so publishing works even when the private repo's 500 MB Actions artifact quota is exhausted; an Actions artifact is also uploaded whenever quota is available.
+- **Pushing a `v*` tag** (e.g. `git tag v2.4.0 && git push origin v2.4.0`) publishes the merged `.geode` to that tag's GitHub Release, using the matching `# vX.Y.Z` section of [`changelog.md`](changelog.md) as release notes.
+- Fork pull requests build all five platforms without touching Releases.
+
+### Locally
 
 Requires CMake 3.29+, a C++23 compiler (Clang 19+ / Apple Clang in Xcode 16.3+) and Geode CLI v4+:
 
 ```sh
 geode sdk install
 geode sdk update v6.1.0
-geode sdk install-binaries --platform win   # use mac / ios / android64 as needed
+geode sdk install-binaries --platform win   # or mac / ios / android32 / android64
 cmake -B build -DCMAKE_BUILD_TYPE=Release -G Ninja -DGEODE_TARGET_PLATFORM=Win64
 cmake --build build --config Release
 ```
 
-## Credits
+## Credits & License
 
-Original mod by **[Zhulis](https://github.com/ZhulinskiiDanil/blitzkrieg)**.
+- **Original Blitzkrieg mod:** [Zhulis (Zhulynskyi Danylo)](https://github.com/ZhulinskiiDanil/blitzkrieg) — Copyright (c) 2026 Zhulynskyi Danylo, [MIT License](LICENSE.txt). *Upstream credit only — Zhulis does not maintain, review, or endorse this port.*
+- **Blitzkrieg training method:** [Rudder](https://www.youtube.com/@TheRealRudder).
+- **Unofficial GD 2.2091 port & crash fixes:** [artemii14](https://github.com/artemii14) — Copyright (c) 2026 artemii14, [MIT License](LICENSE.txt).
 
-The **Blitzkrieg training method** was originally created by [Rudder](https://www.youtube.com/@TheRealRudder).
+## Support (this port only)
 
-Blitzkrieg automates the tracking workflow around that training method.
+- **Issues / bug reports:** <https://github.com/artemii14/Blitzkrieg-CE-Port/issues>
+- **Source:** <https://github.com/artemii14/Blitzkrieg-CE-Port>
 
-## Support
-
-Found a bug or need help?
-
-- **Discord:** https://discord.gg/duuG4RqJKh
-- **Homepage:** https://www.blitzkrieg-mod.com
-- **Source:** https://github.com/ZhulinskiiDanil/blitzkrieg
-
-Bug reports and feature requests can also be submitted through GitHub Issues.
+Enable **Debug mode** in the mod settings and attach the newest `.log` file from `geode/logs` when reporting a crash.

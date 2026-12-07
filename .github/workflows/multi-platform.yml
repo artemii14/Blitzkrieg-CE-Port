@@ -120,13 +120,13 @@ jobs:
             if ! gh release view "$REL_TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
               if [ "${{ github.ref_type }}" = "tag" ]; then
                 gh release create "$REL_TAG" --prerelease \
-                  --title "Blitzkrieg ${REL_TAG} (GD 2.2091 / Geode v6)" \
+                  --title "Blitzkrieg [UNOFFICIAL] ${REL_TAG} (GD 2.2091 / Geode v6)" \
                   --notes "Building multi-platform package..." \
                   --repo "${{ github.repository }}" || true
               else
                 gh release create "$REL_TAG" --prerelease --target "$GITHUB_SHA" \
-                  --title "Blitzkrieg CI build (GD 2.2091 / Geode v6.1.0)" \
-                  --notes "Latest automated build from GitHub Actions. Download \`zhulis.blitzkrieg.geode\` below." \
+                  --title "Blitzkrieg [UNOFFICIAL] CI build (GD 2.2091 / Geode v6.1.0)" \
+                  --notes "UNOFFICIAL fan-made GD 2.2091 port (not affiliated with Zhulis). Download \`artemii14.blitzkrieg-unofficial.geode\` below." \
                   --repo "${{ github.repository }}" || true
               fi
             fi
@@ -178,7 +178,7 @@ jobs:
           # `geode package merge` writes the merged result into the first input file.
           geode package merge --zstd --optimize-pngs \
             parts/win.geode parts/mac.geode parts/android32.geode parts/android64.geode parts/ios.geode
-          cp parts/win.geode out/zhulis.blitzkrieg.geode
+          cp parts/win.geode out/artemii14.blitzkrieg-unofficial.geode
 
           RELEASE_JSON=$(gh api "repos/${{ github.repository }}/releases/tags/${REL_TAG}")
           RELEASE_ID=$(echo "$RELEASE_JSON" | jq -r '.id')
@@ -190,7 +190,7 @@ jobs:
             fi
           done
 
-          gh release upload "$REL_TAG" out/zhulis.blitzkrieg.geode --clobber --repo "${{ github.repository }}"
+          gh release upload "$REL_TAG" out/artemii14.blitzkrieg-unofficial.geode --clobber --repo "${{ github.repository }}"
 
           if [ "${{ github.ref_type }}" = "tag" ]; then
             VERSION="${REL_TAG#v}"
@@ -200,10 +200,10 @@ jobs:
               found { print }
             ' changelog.md > release-notes.md
             if [ ! -s release-notes.md ]; then
-              echo "Blitzkrieg ${REL_TAG} for Geometry Dash 2.2091 (Geode v6.1.0+)." > release-notes.md
+              echo "Blitzkrieg [UNOFFICIAL] ${REL_TAG} for Geometry Dash 2.2091 (Geode v6.1.0+). Unofficial fan-made port, not affiliated with Zhulis." > release-notes.md
             fi
             gh release edit "$REL_TAG" --prerelease=false \
-              --title "Blitzkrieg ${REL_TAG} (GD 2.2091 / Geode v6)" \
+              --title "Blitzkrieg [UNOFFICIAL] ${REL_TAG} (GD 2.2091 / Geode v6)" \
               --notes-file release-notes.md \
               --repo "${{ github.repository }}"
           fi
@@ -216,8 +216,8 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: zhulis.blitzkrieg-gd2.2091
-          path: out/zhulis.blitzkrieg.geode
+          name: blitzkrieg-unofficial-gd2.2091
+          path: out/artemii14.blitzkrieg-unofficial.geode
           retention-days: 7
           if-no-files-found: error
 
@@ -225,6 +225,6 @@ jobs:
         shell: bash
         run: |
           REL_TAG="${{ steps.merge.outputs.release_tag }}"
-          echo "## Build complete: \`zhulis.blitzkrieg.geode\` (GD 2.2091 / Geode v6.1.0)" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Build complete: \`artemii14.blitzkrieg-unofficial.geode\` (GD 2.2091 / Geode v6.1.0)" >> "$GITHUB_STEP_SUMMARY"
           echo "Platforms: Windows x64, macOS, iOS, Android 32-bit, Android 64-bit." >> "$GITHUB_STEP_SUMMARY"
-          echo "Download: https://github.com/${{ github.repository }}/releases/download/${REL_TAG}/zhulis.blitzkrieg.geode" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/${REL_TAG}/artemii14.blitzkrieg-unofficial.geode" >> "$GITHUB_STEP_SUMMARY"

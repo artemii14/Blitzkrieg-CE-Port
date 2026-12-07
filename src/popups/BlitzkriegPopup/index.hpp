@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <optional>
 #include <string>
 
@@ -10,6 +11,7 @@
 #include <Geode/ui/General.hpp>
 #include <Geode/utils/file.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
+#include <Geode/ui/TextArea.hpp>
 #include <Geode/ui/BasedButton.hpp>
 #include <Geode/cocos/cocoa/CCGeometry.h>
 #include <Geode/cocos/extensions/GUI/CCControlExtension/CCScale9Sprite.h>
@@ -21,7 +23,6 @@
 #include "./ui/Goals/GoalsLayer.hpp"
 #include "./ui/ProfilesList/ProfilesListLayer.hpp"
 #include "./ui/StagesGraph/StagesGraphLayer.hpp"
-#include "./ui/News/NewsLayer.hpp"
 #include "./ui/NavTabs/NavTabButton.hpp"
 
 #include "../../ui/types/index.hpp"
@@ -52,7 +53,7 @@ private:
   CCNode *m_profilesListNode = nullptr;
   CCNode *m_currentStageNode = nullptr;
   CCNode *m_currentStageGraphNode = nullptr;
-  CCNode *m_helpNode = nullptr;
+  CCNode *m_aboutNode = nullptr;
   CCNode *m_sessionNode = nullptr;
   CCNode *m_goalsNode = nullptr;
   CCNode *m_backupsNode = nullptr;
@@ -76,7 +77,7 @@ private:
   void drawSession();
   void drawGoals();
   void drawBackups();
-  void drawNewsSection();
+  void drawAboutSection();
 
   // From the left edge to the filter buttons, right above the list
   void drawStageHeader(CCPoint const &origin, float width);
@@ -87,6 +88,7 @@ private:
 
   void onTabButton(CCObject *);
   void onSettingsButton(CCObject *);
+  void onOpenRepo(CCObject *);
   void activateTab(NavTabButton *btnToActivate, bool animate = true);
   void onToggleSort(CCObject *sender);
   void onToggleVisability(CCObject *sender);
