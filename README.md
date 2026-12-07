@@ -93,7 +93,7 @@ Coverage(range)  = overlap / (range.to - range.from)
 
 - **Push / manual dispatch** updates the rolling prerelease **`ci-gd2.2091`**. Release assets are used for staging so publishing works even when the private repo's 500 MB Actions artifact quota is exhausted; an Actions artifact is also uploaded whenever quota is available.
 - **Pushing a `v*` tag** (e.g. `git tag v2.4.0 && git push origin v2.4.0`) publishes the merged `.geode` to that tag's GitHub Release, using the matching `# vX.Y.Z` section of [`changelog.md`](changelog.md) as release notes.
-- **Fork pull requests** build all five platforms without touching Releases. Same-repo branches skip the duplicate `pull_request` build (they already run on `push`), so a tag release does not exceed the account's concurrent macOS runner limit; per-ref `concurrency` queues repeated pushes without cancelling in-flight builds.
+- **Fork pull requests** build all five platforms without touching Releases. A lightweight `preflight` job skips same-repo `pull_request` runs (already covered by `push`) and skips a branch `push` whose commit is already tagged `v*` (covered by the tag run), so releases queue only two macOS arm64 jobs at a time; per-ref `concurrency` queues repeated pushes without cancelling in-flight builds.
 
 ### Locally
 

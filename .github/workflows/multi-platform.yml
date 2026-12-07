@@ -22,10 +22,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Check build need
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHOULD=true
+          # Same-repo branches already run on push; only fork PRs need pull_request.
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+            SHOULD=false
+          # When an exact v* tag already points at this commit, the tag run builds
+          # and publishes all five platforms; don't queue duplicate macOS arm64 jobs.
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            if gh api "repos/${{ github.repository }}/tags?per_page=100" \
+                --jq '.[] | select(.name | test("^v[0-9]")) | select(.commit.sha == "${{ github.sha }}") | .name' \
+                | grep -q .; then
+              echo "Commit ${{ github.sha }} is already tagged v*; tag workflow builds it."
+              SHOULD=false
+            fi
+          fi
+          echo "should_build=$SHOULD" >> "$GITHUB_OUTPUT"
+
   build:
-    # Same-repo branches already build on `push` (and tags on `v*`); only fork PRs
-    # need `pull_request`. Avoids 3 simultaneous runs (6 macOS jobs > 5-runner cap).
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    needs: ['preflight']
+    if: ${{ needs.preflight.outputs.should_build == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -151,8 +178,8 @@ jobs:
   package:
     name: Package builds
     runs-on: ubuntu-latest
-    needs: ['build']
-    if: ${{ needs.build.result == 'success' && github.event_name != 'pull_request' }}
+    needs: ['preflight', 'build']
+    if: ${{ needs.preflight.outputs.should_build == 'true' && needs.build.result == 'success' && github.event_name != 'pull_request' }}
     permissions:
       contents: write
 
