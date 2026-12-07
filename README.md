@@ -39,7 +39,7 @@ Turns the **Blitzkrieg training method** (created by [Rudder](https://www.youtub
 ## Installation (GD 2.2091)
 
 1. Install **Geode v6.1.0 or newer** on Geometry Dash **2.2091**.
-2. Download **`artemii14.blitzkrieg-unofficial.geode`** from [**Releases**](https://github.com/artemii14/Blitzkrieg-CE-Port/releases) (`v2.4.0` or newer, or the rolling `ci-gd2.2091` prerelease).
+2. Download **`artemii14.blitzkrieg-unofficial.geode`** from [**Releases**](https://github.com/artemii14/Blitzkrieg-CE-Port/releases) (`v2.4.1` or newer, or the rolling `ci-gd2.2091` prerelease).
 3. Place it in your `geode/mods` folder (or drag it into the Geode mods menu in-game).
 4. Geode automatically installs the required dependencies:
    - `cvolton.level-id-api` **>= v2.1.0**

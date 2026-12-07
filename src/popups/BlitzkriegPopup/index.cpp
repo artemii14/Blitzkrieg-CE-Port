@@ -4,6 +4,7 @@
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 
 #include "../../events/StageSwitchedEvent.hpp"
+#include "../../utils/ui/createListScrollLayer.hpp"
 
 BlitzkriegPopup *BlitzkriegPopup::create(GJGameLevel *level)
 {
@@ -24,8 +25,34 @@ bool BlitzkriegPopup::init(GJGameLevel *level)
   if (!level)
     return false;
 
-  if (!Popup::init(420, 250, "GJ_square01_custom.png"_spr))
+  // Keep the frame AND the tab row protruding above it inside the window when
+  // UI scaling or window aspect ratio leaves less than the usual 320 design units.
+  constexpr float POPUP_WIDTH = 420.f;
+  constexpr float POPUP_HEIGHT = 250.f;
+  // NavTabButton::HEIGHT (26) - TAB_BORDER_OVERLAP (3.3), rounded up
+  constexpr float TABS_ABOVE_FRAME = 23.f;
+  constexpr float EDGE_MARGIN = 6.f;
+
+  const auto winSize = CCDirector::get()->getWinSize();
+  const float popupWidth = winSize.width > 0.f
+                               ? std::min(POPUP_WIDTH, std::max(300.f, winSize.width - EDGE_MARGIN * 2.f))
+                               : POPUP_WIDTH;
+  const float popupHeight = winSize.height > 0.f
+                                ? std::min(POPUP_HEIGHT, std::max(150.f, winSize.height - TABS_ABOVE_FRAME - EDGE_MARGIN * 2.f))
+                                : POPUP_HEIGHT;
+
+  if (!Popup::init(popupWidth, popupHeight, "GJ_square01_custom.png"_spr))
     return false;
+
+  if (m_mainLayer && winSize.height > 0.f)
+  {
+    const float minCenterY = EDGE_MARGIN + m_size.height / 2.f;
+    const float maxCenterY = winSize.height - EDGE_MARGIN - TABS_ABOVE_FRAME - m_size.height / 2.f;
+    m_mainLayer->setPositionY(std::clamp(
+        winSize.height / 2.f,
+        minCenterY,
+        std::max(minCenterY, maxCenterY)));
+  }
 
   setTitle("Blitzkrieg [UNOFFICIAL]");
 
@@ -122,6 +149,8 @@ void BlitzkriegPopup::drawProfilesList()
 
   // ! --- ProfilesListLayer --- !
   auto listLayer = ProfilesListLayer::create(m_level, profiles, contentSize);
+  if (!listLayer)
+    return;
   listLayer->setPosition({padding.left, padding.bottom});
   m_profilesListNode->addChild(listLayer);
 
@@ -330,12 +359,13 @@ void BlitzkriegPopup::drawAboutSection()
   textArea->setWrappingMode(WrappingMode::WORD_WRAP);
 
   const float contentH = std::max(scrollH, textArea->getScaledContentHeight() + 8.f);
-  auto scroll = ScrollLayer::create({scrollW, scrollH});
+  auto scroll = createListScrollLayer({scrollW, scrollH}, {14.f, 50.f});
+  if (!scroll || !scroll->m_contentLayer)
+    return;
   scroll->m_contentLayer->setContentSize({scrollW, contentH});
   textArea->setAnchorPoint({0.5f, 1.f});
   textArea->setPosition({scrollW / 2.f, contentH - 4.f});
   scroll->m_contentLayer->addChild(textArea);
-  scroll->setPosition({14.f, 50.f});
   scroll->scrollToTop();
   m_aboutNode->addChild(scroll);
 
@@ -468,6 +498,19 @@ void BlitzkriegPopup::layoutTabs()
     btn->setPosition({x + width / 2, 0.f});
 
     x += width + m_tabButtonsGap;
+  }
+
+  if (!tabButtons.empty())
+  {
+    if (auto *menu = tabButtons.front()->getParent())
+    {
+      const float totalWidth = std::max(1.f, x - m_tabButtonsGap);
+      const float available = m_size.width - menu->getPositionX() - 6.f;
+      const float scale = (available > 0.f && totalWidth > available)
+                              ? std::clamp(available / totalWidth, 0.7f, 1.f)
+                              : 1.f;
+      menu->setScale(scale);
+    }
   }
 }
 

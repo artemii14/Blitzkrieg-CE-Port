@@ -33,6 +33,8 @@ bool BlitzkriegProfile::init(Profile const &profile,
   m_size = size;
   m_isPinned = GlobalStore::get()->isProfilePinned(m_profile.id);
 
+  this->ignoreAnchorPointForPosition(false);
+  this->setAnchorPoint({0.f, 0.f});
   this->setContentSize(size);
 
   // The menu goes first: labels and the progress bar fit into the space left of it

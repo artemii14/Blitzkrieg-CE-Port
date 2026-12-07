@@ -1,4 +1,5 @@
 #include "WhiteListExport.hpp"
+#include "../../../../../utils/ui/createListScrollLayer.hpp"
 
 WhiteListExport *WhiteListExport::create(std::vector<Profile> const &profiles)
 {
@@ -97,14 +98,17 @@ void WhiteListExport::createProfilesList()
   m_mainLayer->addChild(bg);
 
   // ! --- ScrollLayer --- !
-  m_scroll = ScrollLayer::create(scrollSize);
-  m_scroll->setPosition({12.f, scrollBottomY});
+  m_scroll = createListScrollLayer(scrollSize, {12.f, scrollBottomY});
+  if (!m_scroll || !m_scroll->m_contentLayer)
+    return;
 
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setGap(2.f)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
+          ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
           ->setAutoGrowAxis(m_scroll->getContentHeight()));
 
   m_mainLayer->addChild(m_scroll);

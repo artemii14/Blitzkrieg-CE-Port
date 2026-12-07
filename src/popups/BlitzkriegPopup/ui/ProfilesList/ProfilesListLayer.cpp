@@ -1,4 +1,5 @@
 #include "ProfilesListLayer.hpp"
+#include "../../../../utils/ui/createListScrollLayer.hpp"
 
 #include <algorithm>
 #include <numeric>
@@ -34,19 +35,22 @@ bool ProfilesListLayer::init(
 
   this->setContentSize(m_contentSize);
 
-  float padding = 5.f;
+  const float padding = 5.f;
 
   // ! --- ScrollLayer --- !
-  m_scroll = ScrollLayer::create(contentSize);
-  m_scroll->setContentSize({contentSize.width - padding * 2, contentSize.height - padding * 2});
-  m_scroll->setPosition({padding, padding});
+  const CCSize viewport{contentSize.width - padding * 2, contentSize.height - padding * 2};
+  m_scroll = createListScrollLayer(viewport, {padding, padding});
+  if (!m_scroll || !m_scroll->m_contentLayer)
+    return false;
 
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setGap(2.5f)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
-          ->setAutoGrowAxis(m_scroll->getContentHeight()));
+          ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
+          ->setAutoGrowAxis(viewport.height));
 
   this->addChild(m_scroll);
 
@@ -186,7 +190,7 @@ void ProfilesListLayer::queueReload(bool keepScroll)
 
 void ProfilesListLayer::reload(bool keepScroll)
 {
-  if (!m_level)
+  if (!m_level || !m_scroll || !m_scroll->m_contentLayer)
     return;
 
   auto *content = m_scroll->m_contentLayer;

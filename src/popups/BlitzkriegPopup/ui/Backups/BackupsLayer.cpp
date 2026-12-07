@@ -1,5 +1,6 @@
 #include <asp/fs/fs.hpp>
 #include "BackupsLayer.hpp"
+#include "../../../../utils/ui/createListScrollLayer.hpp"
 
 #include <algorithm>
 #include <fmt/chrono.h>
@@ -165,14 +166,19 @@ void BackupsLayer::drawList(float top)
   background->setPosition(listCenter);
   this->addChild(background, -1);
 
-  m_scroll = ScrollLayer::create({listSize.width - 8.f, listSize.height - 8.f});
-  m_scroll->setPosition({SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
+  m_scroll = createListScrollLayer(
+      {listSize.width - 8.f, listSize.height - 8.f},
+      {SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
+  if (!m_scroll || !m_scroll->m_contentLayer)
+    return;
+
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setGap(4.f)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
           ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
           ->setAutoGrowAxis(m_scroll->getContentHeight()));
   this->addChild(m_scroll);
 

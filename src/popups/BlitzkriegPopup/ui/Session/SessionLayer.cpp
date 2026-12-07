@@ -7,6 +7,7 @@
 #include "../../../../store/GlobalStore.hpp"
 #include "../../../../ui/Label.hpp"
 #include "../../../../utils/formatTimePlayed.hpp"
+#include "../../../../utils/ui/createListScrollLayer.hpp"
 
 namespace
 {
@@ -377,14 +378,19 @@ void SessionLayer::drawList(float top)
   background->setPosition(listCenter);
   m_attemptsNode->addChild(background, -1);
 
-  m_scroll = ScrollLayer::create({listSize.width - 8.f, listSize.height - 8.f});
-  m_scroll->setPosition({SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
+  m_scroll = createListScrollLayer(
+      {listSize.width - 8.f, listSize.height - 8.f},
+      {SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
+  if (!m_scroll || !m_scroll->m_contentLayer)
+    return;
+
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setGap(4.f)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
           ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
           ->setAutoGrowAxis(m_scroll->getContentHeight()));
   m_attemptsNode->addChild(m_scroll);
 

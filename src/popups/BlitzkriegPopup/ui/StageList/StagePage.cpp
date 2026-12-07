@@ -1,4 +1,5 @@
 #include "StagePage.hpp"
+#include "../../../../utils/ui/createListScrollLayer.hpp"
 
 #include <algorithm>
 
@@ -35,24 +36,33 @@ bool StagePage::init(
   const float padding = 5.f;
 
   // ! --- ScrollLayer --- !
-  m_scroll = ScrollLayer::create(size);
-  m_scroll->setContentSize({size.width - padding * 2, size.height - padding * 2});
-  m_scroll->setPosition({padding, padding});
+  const CCSize viewport{size.width - padding * 2, size.height - padding * 2};
+  m_scroll = createListScrollLayer(viewport, {padding, padding});
+  if (!m_scroll || !m_scroll->m_contentLayer)
+    return false;
+
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setAxisAlignment(AxisAlignment::End)
-          ->setAutoGrowAxis(m_scroll->getContentHeight()));
+          ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
+          ->setAutoGrowAxis(viewport.height));
 
   this->addChild(m_scroll);
 
   // ! --- Scroll Content --- !
   m_content = CCLayer::create();
+  m_content->ignoreAnchorPointForPosition(false);
+  m_content->setAnchorPoint({0.f, 0.f});
+  m_content->setContentSize(viewport);
   m_content->setLayout(
       ColumnLayout::create()
           ->setGap(5)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
-          ->setAutoGrowAxis(m_scroll->getContentHeight())
+          ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
+          ->setAutoGrowAxis(viewport.height)
           ->ignoreInvisibleChildren(false));
   m_scroll->m_contentLayer->addChild(m_content);
 
@@ -185,6 +195,9 @@ void StagePage::build(
     bool keepScroll,
     std::string const &focusRangeId)
 {
+  if (!m_scroll || !m_scroll->m_contentLayer || !m_content)
+    return;
+
   m_stageIndex = stage ? stageIndex : -1;
 
   auto *contentLayer = m_scroll->m_contentLayer;
@@ -261,6 +274,7 @@ void StagePage::build(
   const float gap = 5.f;
   const float cellHeight = 30.f;
   const float totalWidth = m_scroll->getContentWidth();
+  m_content->setContentSize({totalWidth, m_content->getContentHeight()});
   const float cellWidth = (totalWidth - gap) / 2.f;
 
   const bool expandedByDefault =

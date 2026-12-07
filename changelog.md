@@ -1,3 +1,11 @@
+# v2.4.1
+**UNOFFICIAL community port for GD 2.2091 / Geode v6.1.0+ — not affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team.**
+
+- Fixed list rows shifting left/down by half their size (e.g. profile cards sticking out past the left edge of the screen): Geode v6's `ScrollLayer` uses a centered `{0.5, 0.5}` anchor with `ignoreAnchorPointForPosition(false)`, unlike Geode v5's bottom-left origin. All lists (Profiles, Stage Browser, Session, Backups, Goals, Export and About) now use a shared bottom-left viewport helper
+- Matched each `ScrollLayer`'s `m_contentLayer` width to its actual viewport and disabled horizontal auto-squeezing in `ColumnLayout` (including the nested content layer in `StagePage`)
+- Made the main `Blitzkrieg [UNOFFICIAL]` popup adapt its size and vertical position to the available window size (accounting for the tab row above the frame) so the frame, tabs and close button stay on screen with large UI scale or short windows; default `420x250` centered layout is unchanged on standard windows
+- Scale down the tab row if it would overflow a narrow popup, and added null guards for list creation
+
 # v2.4.0
 **UNOFFICIAL community port for GD 2.2091 / Geode v6.1.0+ — not affiliated with, endorsed by, or supported by Zhulis or the official Blitzkrieg team. Original mod by Zhulynskyi Danylo (MIT License).**
 

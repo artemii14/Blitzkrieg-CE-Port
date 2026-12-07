@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "../../../../utils/formatCompletedAt.hpp"
+#include "../../../../utils/ui/createListScrollLayer.hpp"
 
 namespace
 {
@@ -355,14 +356,17 @@ void GoalsView::drawAchievements(Profile const *profile)
     return;
   }
 
-  auto scroll = ScrollLayer::create({width - 8.f, listHeight - 8.f});
-  scroll->setPosition({left + 4.f, 4.f});
+  auto scroll = createListScrollLayer({width - 8.f, listHeight - 8.f}, {left + 4.f, 4.f});
+  if (!scroll || !scroll->m_contentLayer)
+    return;
+
   scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
           ->setGap(3.f)
           ->setAxisReverse(true)
           ->setAxisAlignment(AxisAlignment::End)
           ->setCrossAxisAlignment(AxisAlignment::Center)
+          ->setAutoScale(false)
           ->setAutoGrowAxis(scroll->getContentHeight()));
   this->addChild(scroll);
 
